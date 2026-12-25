@@ -47,6 +47,19 @@ final class ThemeTests: XCTestCase {
         XCTAssertLessThan(relativeLuminance(light), relativeLuminance(dark))
     }
 
+    func testAccentTintIsLighterThanTintInDarkMode() {
+        let identity = CuisineStyle.identity(for: "Gastrobar")
+        let base = relativeLuminance(rgba(identity.tint, style: .dark))
+        let accent = relativeLuminance(rgba(identity.accentTint, style: .dark))
+        XCTAssertGreaterThan(accent, base)
+    }
+
+    func testTerracottaTextIsLighterInDarkModeThanInLightMode() {
+        let light = relativeLuminance(rgba(Theme.terracottaText, style: .light))
+        let dark = relativeLuminance(rgba(Theme.terracottaText, style: .dark))
+        XCTAssertGreaterThan(dark, light)
+    }
+
     /// Componentes RGBA da cor resolvida para o estilo pedido.
     private func rgba(_ color: Color, style: UIUserInterfaceStyle = .light) -> [CGFloat] {
         let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))

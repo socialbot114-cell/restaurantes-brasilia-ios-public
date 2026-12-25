@@ -50,10 +50,43 @@ enum Theme {
                 : UIColor.white
         })
     }
+
+    /// Terracota para texto e ícone. Claro: igual a `terracotta`. Escuro: mais claro, para contraste sobre superfícies escuras.
+    static var terracottaText: Color {
+        Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 0.94, green: 0.64, blue: 0.52, alpha: 1)
+                : UIColor(red: 0.79, green: 0.42, blue: 0.29, alpha: 1)
+        })
+    }
 }
 
 enum CuisineStyle {
-    struct Identity { let symbol: String; let tint: Color }
+    struct Identity {
+        let symbol: String
+        let tint: Color
+
+        /// Tint para ícone e texto sobre superfícies. Claro: `tint`. Escuro: `tint` clareado ~45% com branco.
+        var accentTint: Color {
+            let base = tint
+            return Color(uiColor: UIColor { trait in
+                let source = UIColor(base).resolvedColor(with: trait)
+                guard trait.userInterfaceStyle == .dark else { return source }
+                var r: CGFloat = 0
+                var g: CGFloat = 0
+                var b: CGFloat = 0
+                var a: CGFloat = 0
+                source.getRed(&r, green: &g, blue: &b, alpha: &a)
+                let mix: CGFloat = 0.45
+                return UIColor(
+                    red: r + (1 - r) * mix,
+                    green: g + (1 - g) * mix,
+                    blue: b + (1 - b) * mix,
+                    alpha: a
+                )
+            })
+        }
+    }
 
     static func identity(for category: String) -> Identity {
         let key = normalize(category)

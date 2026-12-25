@@ -55,6 +55,13 @@ private struct HomeView: View {
     @State private var query = ""
     @State private var selectedCategory: String?
     @State private var surprise: Restaurant?
+    @ScaledMetric(relativeTo: .headline) private var logoFrame: CGFloat = 36
+    @ScaledMetric(relativeTo: .headline) private var logoIconSize: CGFloat = 17
+    @ScaledMetric(relativeTo: .title2) private var chipIconSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .title2) private var diceFrame: CGFloat = 48
+    @ScaledMetric(relativeTo: .title2) private var intentFrame: CGFloat = 56
+    @ScaledMetric(relativeTo: .title2) private var cuisineIconSize: CGFloat = 26
+    @ScaledMetric(relativeTo: .title2) private var cuisineTileHeight: CGFloat = 64
 
     private struct Intent: Identifiable {
         let label: String
@@ -121,13 +128,16 @@ private struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10).fill(Theme.forest).frame(width: 36, height: 36)
-                    Image(systemName: "fork.knife").font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ipe).accessibilityHidden(true)
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Theme.forest)
+                        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent.opacity(0.4), lineWidth: 1))
+                        .frame(width: min(logoFrame, 56), height: min(logoFrame, 56))
+                    Image(systemName: "fork.knife").font(.system(size: logoIconSize, weight: .semibold)).foregroundStyle(Theme.ipe).accessibilityHidden(true)
                 }
                 Text("BRASÍLIA À MESA")
                     .font(.caption.weight(.heavy))
                     .tracking(1.4)
-                    .foregroundStyle(Theme.terracotta)
+                    .foregroundStyle(Theme.terracottaText)
             }
             Text("Qual é a sua fome hoje?")
                 .font(.system(.largeTitle, design: .serif, weight: .bold))
@@ -159,7 +169,7 @@ private struct HomeView: View {
                     }
                 }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.terracotta)
+                    .foregroundStyle(Theme.terracottaText)
             }
 
             if results.isEmpty {
@@ -206,8 +216,8 @@ private struct HomeView: View {
         } label: {
             HStack(spacing: 14) {
                 ZStack {
-                    Circle().fill(Theme.ipe.opacity(0.22)).frame(width: 48, height: 48)
-                    Image(systemName: "dice.fill").font(.system(size: 22)).foregroundStyle(Theme.ipe).accessibilityHidden(true)
+                    Circle().fill(Theme.ipe.opacity(0.22)).frame(width: min(diceFrame, 56), height: min(diceFrame, 56))
+                    Image(systemName: "dice.fill").font(.system(size: chipIconSize)).foregroundStyle(Theme.ipe).accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Surpreenda-me").font(.headline).foregroundStyle(.white)
@@ -232,8 +242,8 @@ private struct HomeView: View {
         } label: {
             VStack(spacing: 8) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14).fill(style.tint.opacity(0.16)).frame(width: 56, height: 56)
-                    Image(systemName: style.symbol).font(.system(size: 22)).foregroundStyle(style.tint).accessibilityHidden(true)
+                    RoundedRectangle(cornerRadius: 14).fill(style.tint.opacity(0.16)).frame(width: min(intentFrame, 96), height: min(intentFrame, 96))
+                    Image(systemName: style.symbol).font(.system(size: chipIconSize)).foregroundStyle(style.accentTint).accessibilityHidden(true)
                 }
                 Text(intent.label).font(.caption.weight(.semibold)).foregroundStyle(.primary)
             }
@@ -272,8 +282,8 @@ private struct HomeView: View {
                     } label: {
                         VStack(spacing: 8) {
                             ZStack {
-                                RoundedRectangle(cornerRadius: 16).fill(style.tint.opacity(0.14)).frame(height: 64)
-                                Image(systemName: style.symbol).font(.system(size: 26)).foregroundStyle(style.tint).accessibilityHidden(true)
+                                RoundedRectangle(cornerRadius: 16).fill(style.tint.opacity(0.14)).frame(height: min(cuisineTileHeight, 96))
+                                Image(systemName: style.symbol).font(.system(size: cuisineIconSize)).foregroundStyle(style.accentTint).accessibilityHidden(true)
                             }
                             Text(item.name).font(.caption.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
                             Text("\(item.count)").font(.caption2).foregroundStyle(.secondary)
@@ -403,7 +413,7 @@ private struct ExploreView: View {
                         catalog.query = ""; catalog.neighborhood = "Todos"; catalog.category = "Todos"
                     } label: {
                         Label("Limpar", systemImage: "xmark").font(.caption.weight(.semibold)).padding(.horizontal, 12).padding(.vertical, 8)
-                            .background(Theme.terracotta.opacity(0.14), in: Capsule()).foregroundStyle(Theme.terracotta)
+                            .background(Theme.terracotta.opacity(0.14), in: Capsule()).foregroundStyle(Theme.terracottaText)
                     }
                     .buttonStyle(.plain)
                 }
@@ -650,7 +660,7 @@ private struct DiningRouteDetailView: View {
                                             Image(systemName: "minus.circle.fill")
                                                 .frame(width: 44, height: 44)
                                                 .contentShape(Rectangle())
-                                                .foregroundStyle(Theme.terracotta)
+                                                .foregroundStyle(Theme.terracottaText)
                                         }
                                         .buttonStyle(.plain)
                                         .accessibilityLabel("Remover \(restaurant.name) do roteiro")
@@ -740,7 +750,7 @@ private struct AddRestaurantsSheet: View {
                         toggleSelection(restaurant.id)
                     } label: {
                         Image(systemName: isSelected(restaurant.id) ? "checkmark.circle.fill" : "plus.circle")
-                            .foregroundStyle(isSelected(restaurant.id) ? Theme.accent : Theme.terracotta)
+                            .foregroundStyle(isSelected(restaurant.id) ? Theme.accent : Theme.terracottaText)
                             .frame(width: 44, height: 56)
                             .contentShape(Rectangle())
                     }
@@ -881,7 +891,7 @@ private struct RestaurantDetailView: View {
                 .accessibilityIdentifier("share-restaurant")
                 Button { favorites.toggle(restaurant.id) } label: {
                     Image(systemName: favorites.contains(restaurant.id) ? "heart.fill" : "heart")
-                        .foregroundStyle(Theme.terracotta)
+                        .foregroundStyle(Theme.terracottaText)
                 }
                 .accessibilityLabel(favorites.contains(restaurant.id) ? "Remover dos salvos" : "Salvar restaurante")
             }
@@ -930,7 +940,7 @@ private struct RestaurantDetailView: View {
     private var categoryBadge: some View {
         HStack(spacing: 6) {
             Image(systemName: style.symbol)
-                .foregroundStyle(style.tint)
+                .foregroundStyle(style.accentTint)
                 .accessibilityHidden(true)
             Text(restaurant.displayCategory)
                 .foregroundStyle(.primary)
@@ -954,7 +964,7 @@ private struct RestaurantDetailView: View {
 
     private func addressRow(_ address: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "mappin.and.ellipse").foregroundStyle(style.tint).accessibilityHidden(true)
+            Image(systemName: "mappin.and.ellipse").foregroundStyle(style.accentTint).accessibilityHidden(true)
             Text(address).font(.subheadline).foregroundStyle(.secondary)
         }
     }
@@ -1067,7 +1077,7 @@ private struct RestaurantDetailView: View {
                                 visitPendingDeletion = visit
                             } label: {
                                 Image(systemName: "trash")
-                                    .foregroundStyle(Theme.terracotta)
+                                    .foregroundStyle(Theme.terracottaText)
                                     .frame(width: 44, height: 44)
                                     .contentShape(Rectangle())
                                     .padding(.vertical, -12)
@@ -1314,6 +1324,14 @@ private struct CategoryArtwork: View {
     let style: CuisineStyle.Identity
     let cornerRadius: CGFloat
     let iconSize: CGFloat
+    @ScaledMetric(relativeTo: .title) private var scaledIconSize: CGFloat
+
+    init(style: CuisineStyle.Identity, cornerRadius: CGFloat, iconSize: CGFloat) {
+        self.style = style
+        self.cornerRadius = cornerRadius
+        self.iconSize = iconSize
+        _scaledIconSize = ScaledMetric(wrappedValue: iconSize, relativeTo: .title)
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -1332,7 +1350,7 @@ private struct CategoryArtwork: View {
                     .frame(width: geometry.size.width * 0.94)
                     .offset(x: -geometry.size.width * 0.38, y: geometry.size.height * 0.48)
                 Image(systemName: style.symbol)
-                    .font(.system(size: iconSize, weight: .medium))
+                    .font(.system(size: min(scaledIconSize, geometry.size.height * 0.6), weight: .medium))
                     .foregroundStyle(.white.opacity(0.96))
                     .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
                     .accessibilityHidden(true)
@@ -1392,7 +1410,7 @@ private struct RestaurantCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(restaurant.name).font(.headline).foregroundStyle(.primary).lineLimit(2)
                 HStack(spacing: 6) {
-                    Circle().fill(style.tint).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Circle().fill(style.accentTint).frame(width: 8, height: 8).accessibilityHidden(true)
                     Text(restaurant.displayCategory).font(.caption).foregroundStyle(.secondary)
                     Text("·").foregroundStyle(.secondary)
                     Text(restaurant.displayNeighborhood).font(.caption).foregroundStyle(.secondary)
@@ -1461,15 +1479,17 @@ private struct HeroCard: View {
 private struct FavoriteButton: View {
     let restaurant: Restaurant
     @ObservedObject var favorites: FavoritesStore
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
+    @ScaledMetric(relativeTo: .body) private var buttonSize: CGFloat = 44
 
     var body: some View {
         Button {
             favorites.toggle(restaurant.id)
         } label: {
             Image(systemName: favorites.contains(restaurant.id) ? "heart.fill" : "heart")
-                .font(.system(size: 18))
-                .foregroundStyle(favorites.contains(restaurant.id) ? Theme.terracotta : .secondary)
-                .frame(width: 44, height: 44)
+                .font(.system(size: iconSize))
+                .foregroundStyle(favorites.contains(restaurant.id) ? Theme.terracottaText : .secondary)
+                .frame(width: min(buttonSize, 56), height: min(buttonSize, 56))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
