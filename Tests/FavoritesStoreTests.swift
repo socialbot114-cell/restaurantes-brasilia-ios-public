@@ -93,4 +93,31 @@ final class FavoritesStoreTests: XCTestCase {
         XCTAssertNil(defaults.data(forKey: FavoritesStore.key))
         XCTAssertNil(defaults.array(forKey: FavoritesStore.corruptBackupsKey))
     }
+
+    func testCorruptFavoritesSetRecoveryFlag() {
+        defaults.set(Data("not valid json".utf8), forKey: FavoritesStore.key)
+
+        let store = FavoritesStore(defaults: defaults)
+
+        XCTAssertTrue(store.recoveredFromCorruption)
+    }
+
+    func testDismissRecoveryNoticeClearsFlag() {
+        defaults.set(Data("not valid json".utf8), forKey: FavoritesStore.key)
+        let store = FavoritesStore(defaults: defaults)
+        XCTAssertTrue(store.recoveredFromCorruption)
+
+        store.dismissRecoveryNotice()
+
+        XCTAssertFalse(store.recoveredFromCorruption)
+    }
+
+    func testRecoveryFlagStaysFalseForEmptyAndValidStorage() {
+        XCTAssertFalse(FavoritesStore(defaults: defaults).recoveredFromCorruption)
+
+        let store = FavoritesStore(defaults: defaults)
+        store.toggle("restaurant-a")
+
+        XCTAssertFalse(FavoritesStore(defaults: defaults).recoveredFromCorruption)
+    }
 }

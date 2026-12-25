@@ -26,7 +26,7 @@ struct ContentView: View {
             DiningRoutesView(catalog: catalog, favorites: favorites, dining: dining)
                 .tabItem { Label("Roteiros", systemImage: selectedTab == .routes ? "map.fill" : "map") }
                 .tag(AppTab.routes)
-            FavoritesView(catalog: catalog, favorites: favorites, dining: dining)
+            FavoritesView(catalog: catalog, favorites: favorites, dining: dining, onExplore: { selectedTab = .explore })
                 .tabItem { Label("Salvos", systemImage: selectedTab == .saved ? "heart.fill" : "heart") }
                 .tag(AppTab.saved)
         }
@@ -55,6 +55,7 @@ private struct HomeView: View {
     @State private var query = ""
     @State private var selectedCategory: String?
     @State private var surprise: Restaurant?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .headline) private var logoFrame: CGFloat = 36
     @ScaledMetric(relativeTo: .headline) private var logoIconSize: CGFloat = 17
     @ScaledMetric(relativeTo: .title2) private var chipIconSize: CGFloat = 22
@@ -162,18 +163,24 @@ private struct HomeView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Theme.softSurface, in: Capsule())
-                Button("Limpar") {
-                    withAnimation(.snappy(duration: 0.24)) {
-                        query = ""
-                        selectedCategory = nil
-                    }
-                }
+                Button("Limpar") { clearSearch() }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.terracottaText)
             }
 
             if results.isEmpty {
-                ContentUnavailableView("Nada por aqui", systemImage: "fork.knife", description: Text("Tente outra busca ou categoria."))
+                ContentUnavailableView {
+                    Label("Nada por aqui", systemImage: "fork.knife")
+                } description: {
+                    Text("Tente outra busca ou categoria.")
+                } actions: {
+                    Button { clearSearch() } label: {
+                        Text("Limpar busca").foregroundStyle(Theme.onAccent)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("home-clear-search")
+                }
             } else {
                 LazyVStack(spacing: 12) {
                     ForEach(results) { restaurant in
@@ -214,25 +221,47 @@ private struct HomeView: View {
         Button {
             surprise = catalog.topRated.prefix(60).randomElement()
         } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle().fill(Theme.ipe.opacity(0.22)).frame(width: min(diceFrame, 56), height: min(diceFrame, 56))
-                    Image(systemName: "dice.fill").font(.system(size: chipIconSize)).foregroundStyle(Theme.ipe).accessibilityHidden(true)
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        surpriseIcon
+                        surpriseTitles
+                    }
+                } else {
+                    HStack(spacing: 14) {
+                        surpriseIcon
+                        surpriseTitles
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
+                    }
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Surpreenda-me").font(.headline).foregroundStyle(.white)
-                    Text("Sorteamos um lugar bem avaliado para você")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.8))
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true)
             }
             .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.forest, in: RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("surprise-me")
+    }
+
+    private var surpriseIcon: some View {
+        ZStack {
+            Circle().fill(Theme.ipe.opacity(0.22)).frame(width: min(diceFrame, 56), height: min(diceFrame, 56))
+            Image(systemName: "dice.fill").font(.system(size: chipIconSize)).foregroundStyle(Theme.ipe).accessibilityHidden(true)
+        }
+    }
+
+    private var surpriseTitles: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Surpreenda-me")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Sorteamos um lugar bem avaliado para você")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.8))
+        }
     }
 
     private func intentChip(_ intent: Intent) -> some View {
@@ -301,6 +330,13 @@ private struct HomeView: View {
         }
     }
 
+    private func clearSearch() {
+        withAnimation(.snappy(duration: 0.24)) {
+            query = ""
+            selectedCategory = nil
+        }
+    }
+
     private func restaurantRow(_ restaurant: Restaurant) -> some View {
         HStack(spacing: 10) {
             NavigationLink { RestaurantDetailView(restaurant: restaurant, favorites: favorites, dining: dining) } label: {
@@ -357,7 +393,20 @@ private struct ExploreView: View {
                     if case .failed(let message) = catalog.loadState {
                         ContentUnavailableView("Catálogo indisponível", systemImage: "exclamationmark.triangle", description: Text(message))
                     } else if results.isEmpty {
-                        ContentUnavailableView("Nenhum resultado", systemImage: "magnifyingglass", description: Text("Ajuste a busca ou limpe os filtros."))
+                        ContentUnavailableView {
+                            Label("Nenhum resultado", systemImage: "magnifyingglass")
+                        } description: {
+                            Text("Ajuste a busca ou limpe os filtros.")
+                        } actions: {
+                            if hasFilters {
+                                Button { clearFilters() } label: {
+                                    Text("Limpar filtros").foregroundStyle(Theme.onAccent)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(Theme.accent)
+                                .accessibilityIdentifier("explore-clear-filters")
+                            }
+                        }
                     } else {
                         LazyVStack(spacing: 12) {
                             ForEach(results) { restaurant in
@@ -410,7 +459,7 @@ private struct ExploreView: View {
                 chip(title: catalog.category == "Todos" ? "Cozinha" : catalog.category, symbol: "fork.knife", active: catalog.category != "Todos") { showCategory = true }
                 if hasFilters {
                     Button {
-                        catalog.query = ""; catalog.neighborhood = "Todos"; catalog.category = "Todos"
+                        clearFilters()
                     } label: {
                         Label("Limpar", systemImage: "xmark").font(.caption.weight(.semibold)).padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Theme.terracotta.opacity(0.14), in: Capsule()).foregroundStyle(Theme.terracottaText)
@@ -419,6 +468,12 @@ private struct ExploreView: View {
                 }
             }
         }
+    }
+
+    private func clearFilters() {
+        catalog.query = ""
+        catalog.neighborhood = "Todos"
+        catalog.category = "Todos"
     }
 
     private func chip(title: String, symbol: String, active: Bool, action: @escaping () -> Void) -> some View {
@@ -444,11 +499,19 @@ private struct FavoritesView: View {
     @ObservedObject var catalog: RestaurantCatalog
     @ObservedObject var favorites: FavoritesStore
     @ObservedObject var dining: DiningExperienceStore
+    let onExplore: () -> Void
     @State private var section: SavedSection = .favorites
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                if favorites.recoveredFromCorruption {
+                    FavoritesRecoveryBanner { favorites.dismissRecoveryNotice() }
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                        .transition(.opacity)
+                }
+
                 Picker("Mostrar", selection: $section) {
                     ForEach(SavedSection.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -468,6 +531,7 @@ private struct FavoritesView: View {
             }
             .background(Theme.canvas)
             .navigationTitle("Salvos")
+            .animation(.snappy(duration: 0.24), value: favorites.recoveredFromCorruption)
         }
     }
 
@@ -481,6 +545,13 @@ private struct FavoritesView: View {
                 Label("Nada salvo ainda", systemImage: "heart")
             } description: {
                 Text("Toque no coração de um restaurante para guardá-lo aqui.")
+            } actions: {
+                Button { onExplore() } label: {
+                    Text("Explorar restaurantes").foregroundStyle(Theme.onAccent)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+                .accessibilityIdentifier("favorites-explore")
             }
         } else {
             ScrollView {
@@ -633,8 +704,13 @@ private struct DiningRouteDetailView: View {
     @State private var isAddingRestaurants = false
     @State private var isRenaming = false
     @State private var isConfirmingDelete = false
+    @State private var restaurantPendingRemoval: Restaurant?
 
     private var route: DiningRoute? { dining.route(withID: routeID) }
+
+    private var isConfirmingRestaurantRemoval: Binding<Bool> {
+        Binding(get: { restaurantPendingRemoval != nil }, set: { if !$0 { restaurantPendingRemoval = nil } })
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -655,7 +731,7 @@ private struct DiningRouteDetailView: View {
                                         .buttonStyle(.plain)
                                         .accessibilityIdentifier("route-restaurant-\(restaurant.id)")
                                         Button(role: .destructive) {
-                                            dining.removeRestaurant(restaurant.id, from: route.id)
+                                            restaurantPendingRemoval = restaurant
                                         } label: {
                                             Image(systemName: "minus.circle.fill")
                                                 .frame(width: 44, height: 44)
@@ -675,6 +751,17 @@ private struct DiningRouteDetailView: View {
                     }
                     .listStyle(.insetGrouped)
                     .id(route.restaurantIDs)
+                    .confirmationDialog(
+                        "Remover do roteiro?",
+                        isPresented: isConfirmingRestaurantRemoval,
+                        titleVisibility: .visible,
+                        presenting: restaurantPendingRemoval
+                    ) { restaurant in
+                        Button("Remover", role: .destructive) { dining.removeRestaurant(restaurant.id, from: routeID) }
+                        Button("Cancelar", role: .cancel) {}
+                    } message: { restaurant in
+                        Text("\(restaurant.name) será retirado deste roteiro. Você pode adicioná-lo de novo depois.")
+                    }
                 }
             } else {
                 ContentUnavailableView("Roteiro não encontrado", systemImage: "map")
