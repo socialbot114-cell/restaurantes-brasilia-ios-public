@@ -20,6 +20,17 @@ Depois de importar um novo catálogo, rode `python3 tools/normalize_neighborhood
 
 O release fica bloqueado até a origem e os direitos do catálogo serem revisados.
 
+### Espelho público para CI
+
+O CI gratuito roda num espelho público sem histórico, sem `artefatos/`, `reports/` e os workflows que usam credenciais da Apple. Ele é sincronizado por:
+
+```bash
+tools/sync_public_mirror.sh                  # dry-run: monta o snapshot e mostra git status/diff stat, sem push
+tools/sync_public_mirror.sh --push -m "msg"  # commita no clone do espelho e faz push para origin main
+```
+
+O clone fica em `PUBLIC_MIRROR_DIR` (padrão `~/.cache/restaurantes-brasilia-public-mirror`); sem `--push` é só dry-run. As guardas abortam se o snapshot tiver `*.imageset` extra, chaves, perfis ou `.env`, ou caminhos `/home/<usuário>`.
+
 ## Revisão visual de imagens
 
 Os prints são normalizados para **1206 × 2622 px (iPhone 17)** e **2064 × 2752 px (iPad)** conforme `SCREENSHOT_REQUIREMENTS.md`.

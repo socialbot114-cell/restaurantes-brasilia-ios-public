@@ -11,6 +11,7 @@ on:
       - "Sources/RestaurantModels.swift"
       - "project.yml"
       - "UITests/PhotoVisualReviewUITests.swift"
+      - "UITests/AppearanceVisualReviewUITests.swift"
       - "tools/*photo*.py"
       - "tools/normalize_screenshots.py"
       - ".github/workflows/photo-visual-review.yml"
@@ -22,6 +23,7 @@ on:
       - "Sources/RestaurantModels.swift"
       - "project.yml"
       - "UITests/PhotoVisualReviewUITests.swift"
+      - "UITests/AppearanceVisualReviewUITests.swift"
       - "tools/*photo*.py"
       - "tools/normalize_screenshots.py"
       - ".github/workflows/photo-visual-review.yml"
@@ -102,6 +104,7 @@ jobs:
             -destination "$destination" \
             -resultBundlePath "$RUNNER_TEMP/photo-review-${{ matrix.device.slug }}.xcresult" \
             -only-testing:RestaurantesBrasiliaUITests/PhotoVisualReviewUITests/testPhotoVisualReview \
+            -only-testing:RestaurantesBrasiliaUITests/AppearanceVisualReviewUITests \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Export UI screenshot attachments

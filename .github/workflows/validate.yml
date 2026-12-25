@@ -22,11 +22,12 @@ jobs:
         run: brew install xcodegen
       - name: Generate project
         run: xcodegen generate --spec project.yml
+      # AppearanceVisualReviewUITests only runs in photo-visual-review.yml.
       - name: Run tests
         run: |
           if xcrun simctl list devices available | grep -q 'iPhone'; then
             device_id=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/{print $2; exit}')
-            xcodebuild test -project RestaurantesBrasilia.xcodeproj -scheme RestaurantesBrasilia -destination "id=$device_id" CODE_SIGNING_ALLOWED=NO
+            xcodebuild test -project RestaurantesBrasilia.xcodeproj -scheme RestaurantesBrasilia -destination "id=$device_id" -skip-testing:RestaurantesBrasiliaUITests/AppearanceVisualReviewUITests CODE_SIGNING_ALLOWED=NO
           else
             xcodebuild build-for-testing -project RestaurantesBrasilia.xcodeproj -scheme RestaurantesBrasilia -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
           fi
