@@ -5,15 +5,22 @@ import XCTest
 /// These tests exist for visual review. Only the home title and the search result
 /// card are asserted; everything else is a screenshot, because layout at large text
 /// can move elements around and should not fail the run by itself.
+///
+/// Dark mode is set with `XCUIDevice.shared.appearance`, not a launch argument. On iOS,
+/// `-AppleInterfaceStyle Dark` is only a macOS global default and UIKit ignores it, so
+/// the captures came out light. The device appearance is changed before launch and reset
+/// to `.light` by a teardown block, so the other tests in the job stay in light mode.
 final class AppearanceVisualReviewUITests: XCTestCase {
     func testDarkModeReview() {
+        addTeardownBlock { XCUIDevice.shared.appearance = .light }
+        XCUIDevice.shared.appearance = .dark
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleInterfaceStyle", "Dark"]
         app.launch()
         captureReviewScreens(in: app, prefix: "dark")
     }
 
     func testLargeTextReview() {
+        XCUIDevice.shared.appearance = .light
         let app = XCUIApplication()
         app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
