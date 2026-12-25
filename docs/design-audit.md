@@ -130,7 +130,7 @@ Itens que passam: `forest` com branco (13,29:1); subtítulo branco 80% sobre for
 | DM-01 | Alta | `Theme.forest` usado como texto e ícone, e tint de botões `.bordered` | `:968` a `:969` (Ligar), `:982` a `:983` (Ver ficha), `:1021` a `:1022` (copiar), `:1001` (texto de `quickActionButton`), `:730` (ícone de adicionar), `:1111` (plus e check no RoutePicker), `:1476` (checkmark do OptionPicker) | forest sobre canvas escuro: ~1,4:1. Sobre softSurface escuro: ~1,0:1. Texto de "Registrar visita", "Ver mapa", "Copiar telefone" fica quase invisível. O texto de um `.bordered` com tint assume a cor do tint | Criar `Theme.accent` adaptativo: claro #12362B; escuro candidato #9ED9BC (11,27:1 sobre canvas escuro, 9,79:1 sobre surface escuro, calculado). Trocar `forest` por `accent` em texto, ícone e tint. Manter `forest` só como fundo com texto branco |
 | DM-02 | Média | Cards e campo de busca no escuro | `RestaurantCard` `:1361` a `:1363`; `HeroCard` `:1402` a `:1403`; `SearchBar` `:1448` a `:1449` | surface escuro vs canvas escuro: 1,15:1. A separação depende só da borda `.quaternary` | Borda explícita `Theme.stroke`. Considerar superfície elevada mais clara no escuro |
 | DM-03 | Média | Botões primários preenchidos com forest | `:949` a `:950`, `:558` a `:559`, `:1094` a `:1095`, `:1228` a `:1229` | Fronteira do botão ~1,4:1 contra o canvas escuro. O botão parece afundar | `accent` adaptativo para o fundo. No escuro, fundo claro com texto escuro |
-| DM-04 | Baixa | Ausência de captura de teste | `store-kit/screenshots/` | Nenhuma captura em modo escuro nem em tamanho de texto de acessibilidade | Teste de UI com `-AppleInterfaceStyle Dark` e `-UIPreferredContentSizeCategoryName` (ver seção 5) |
+| DM-04 | Baixa | Ausência de captura de teste | `store-kit/screenshots/` | Nenhuma captura em modo escuro nem em tamanho de texto de acessibilidade | Teste de UI com `-ui-test-appearance dark` (hook DEBUG do app) e `-UIPreferredContentSizeCategoryName` (ver seção 5) |
 
 ### 2.3 Dynamic Type
 
@@ -436,7 +436,7 @@ Esforço (ordem de grandeza, sem compilar): **P** = até 1 dia; **M** = 2 a 4 di
 
 ## 5. Como validar sem Mac
 
-- **CI.** O repositório já tem pipeline no GitHub Actions e `UITests/PhotoVisualReviewUITests.swift`. Adicionar um teste que rode a Home e a ficha com `-AppleInterfaceStyle Dark` e com `-UIPreferredContentSizeCategoryName` num tamanho de acessibilidade. Salvar as capturas como artefato.
+- **CI.** O repositório já tem pipeline no GitHub Actions e `UITests/PhotoVisualReviewUITests.swift`. Adicionar um teste que rode a Home e a ficha com `-ui-test-appearance dark` (hook DEBUG do app, porque o argumento de sistema para modo escuro não funciona no simulador do CI) e com `-UIPreferredContentSizeCategoryName` num tamanho de acessibilidade. Salvar as capturas como artefato.
 - **Accessibility Inspector** (Xcode, em qualquer Mac ou Xcode Cloud) para auditar contraste, rótulos e alvos.
 - **Teste unitário** para `CuisineStyle` (todas as categorias do catálogo com ícone próprio) e para a função de razão de contraste dos tokens.
 - Os itens desta auditoria que dependem de comportamento de runtime (alturas de botões, medição de `.secondary`, layout em iPad) devem ser confirmados no CI ou no simulador antes de virar tarefa.

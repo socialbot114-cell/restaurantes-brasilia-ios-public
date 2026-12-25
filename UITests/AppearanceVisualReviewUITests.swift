@@ -6,23 +6,25 @@ import XCTest
 /// card are asserted; everything else is a screenshot, because layout at large text
 /// can move elements around and should not fail the run by itself.
 ///
-/// Dark mode is set with `XCUIDevice.shared.appearance`, not a launch argument. On iOS,
-/// `-AppleInterfaceStyle Dark` is only a macOS global default and UIKit ignores it, so
-/// the captures came out light. The device appearance is changed before launch and reset
-/// to `.light` by a teardown block, so the other tests in the job stay in light mode.
+/// Dark and light mode are requested with the launch argument `-ui-test-appearance`,
+/// which the app reads only in DEBUG builds (see `Sources/ExampleAppApp.swift`).
+/// Neither the system launch argument for interface style nor the XCUITest device
+/// appearance changed the captures on the CI simulator, which came out light in every
+/// run. Without the argument the app follows the system, so other tests are not affected.
 final class AppearanceVisualReviewUITests: XCTestCase {
     func testDarkModeReview() {
-        addTeardownBlock { XCUIDevice.shared.appearance = .light }
-        XCUIDevice.shared.appearance = .dark
         let app = XCUIApplication()
+        app.launchArguments = ["-ui-test-appearance", "dark"]
         app.launch()
         captureReviewScreens(in: app, prefix: "dark")
     }
 
     func testLargeTextReview() {
-        XCUIDevice.shared.appearance = .light
         let app = XCUIApplication()
-        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launchArguments = [
+            "-ui-test-appearance", "light",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+        ]
         app.launch()
         captureReviewScreens(in: app, prefix: "large")
     }
