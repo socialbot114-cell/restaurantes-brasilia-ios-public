@@ -1,0 +1,14 @@
+*.xcodeproj/
+DerivedData/
+build/
+reports/jerv/
+*.p8
+*.cer
+*.key
+*.mobileprovision
+*.jks
+*.keystore
+__pycache__/
+*.pyc
+tools/.geocode_cache.json
+artefatos/fichas/

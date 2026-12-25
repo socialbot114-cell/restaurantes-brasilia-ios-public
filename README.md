@@ -1,0 +1,29 @@
+# Restaurantes Brasília iOS
+
+MVP SwiftUI offline-first para descoberta de restaurantes no Distrito Federal.
+
+- Bundle ID: `br.com.restaurantes.bsb`
+- App Store ID: `6813989690`
+- SKU: `restaurantes-brasilia`
+- Projeto gerado com XcodeGen
+- Catálogo local, busca, filtros, favoritos, "Surpreenda-me", roteiros, diário de visitas e mapa interno
+
+## Desenvolvimento
+
+```bash
+xcodegen generate --spec project.yml
+xcodebuild test -project RestaurantesBrasilia.xcodeproj -scheme RestaurantesBrasilia -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest'
+python3 tools/jerv_cli.py validate app.yml
+```
+
+Depois de importar um novo catálogo, rode `python3 tools/normalize_neighborhoods.py` para unificar as grafias de regiões.
+
+O release fica bloqueado até a origem e os direitos do catálogo serem revisados.
+
+## Revisão visual de imagens
+
+Os prints são normalizados para **1206 × 2622 px (iPhone 17)** e **2064 × 2752 px (iPad)** conforme `SCREENSHOT_REQUIREMENTS.md`.
+
+O workflow **Restaurantes Brasília photo visual review** compila o app e executa um teste de UI no iPhone 17 e em um simulador de iPad disponível no runner. Ele captura início, busca, arte por categoria, lista Explorar, o detalhe Verona/Tripadvisor (a única foto autorizada) e Favoritos. Também decodifica as fotos autorizadas e gera contact sheets para inspeção visual.
+
+Para iniciar manualmente, abra **GitHub → Actions → Restaurantes Brasília photo visual review → Run workflow**. Baixe os artefatos `restaurantes-brasilia-photo-review-iphone` e `restaurantes-brasilia-photo-review-ipad`; abra `index.html` em cada artefato para revisar as telas e as contact sheets. O workflow também roda quando assets, catálogo, UI ou o teste visual mudam.
