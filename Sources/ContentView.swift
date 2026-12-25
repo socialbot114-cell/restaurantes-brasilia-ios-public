@@ -1324,7 +1324,7 @@ private struct CategoryArtwork: View {
     let style: CuisineStyle.Identity
     let cornerRadius: CGFloat
     let iconSize: CGFloat
-    @ScaledMetric(relativeTo: .title) private var scaledIconSize: CGFloat
+    @ScaledMetric(relativeTo: .title) private var scaledIconSize: CGFloat = 40
 
     init(style: CuisineStyle.Identity, cornerRadius: CGFloat, iconSize: CGFloat) {
         self.style = style
