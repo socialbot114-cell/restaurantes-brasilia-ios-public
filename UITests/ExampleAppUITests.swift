@@ -51,7 +51,7 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         let routeName = app.textFields["route-name-field"]
         tap(createRoute, until: routeName)
         routeName.tap()
-        routeName.typeText("Fim de semana")
+        routeName.typeText("Sábado")
         app.buttons["save-route"].tap()
 
         let routeLink = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'route-'" )).firstMatch
@@ -206,10 +206,25 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
     }
 
     private func capture(_ app: XCUIApplication, named name: String) {
+        dismissSystemBanner()
         Thread.sleep(forTimeInterval: 0.75)
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+
+    /// Some simulator boots show a system banner (e.g. "Ready for Apple Intelligence") over the app; swipe it away so it doesn't end up in screenshots.
+    private func dismissSystemBanner() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let banner = springboard.otherElements["Notification"].firstMatch
+        let shortLook = springboard.otherElements["NotificationShortLookView"].firstMatch
+        for candidate in [banner, shortLook] where candidate.exists {
+            let start = candidate.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = candidate.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1.5))
+            start.press(forDuration: 0.05, thenDragTo: end)
+            Thread.sleep(forTimeInterval: 0.5)
+            break
+        }
     }
 }
