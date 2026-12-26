@@ -58,12 +58,12 @@ A ordem acompanha `APP_STORE_SCREENSHOTS` em `tools/submit_app_store_review.py`:
 - `screenshots/iphone/` — 7 imagens, `1206 × 2622 px`.
 - `screenshots/ipad/` — 7 imagens, `2064 × 2752 px`.
 
-As capturas versionadas na pasta `screenshots/` são da versão anterior. Gere um novo conjunto para iPhone e iPad depois das alterações visuais da 2.0.0 e use o ID dessa execução no workflow de submissão. A ordem acima acompanha o fluxo exercitado pelos testes de interface.
+As capturas versionadas em `screenshots/` foram geradas em 2026-12-26 pelo workflow `screenshots.yml` (execução 51899336217 do espelho público, commit c0fb491, iPhone 17 e iPad Pro 13-inch (M5), iOS 26.5) a partir do build 2.0.0 e normalizadas para os tamanhos da loja. As telas 06 (Visitados) e 07 (Roteiro planejado) têm pouco conteúdo; vale enriquecer os dados de exemplo do UITest antes da submissão final.
 
 ## Envio
 
 - Versão/build de destino: `2.0.0 (8)`.
-- Capturas novas: pendentes da geração para iPhone e iPad.
+- Capturas novas: geradas para iPhone e iPad (7 imagens cada), revisadas visualmente.
 - Build e envio para App Review: pendentes.
 
 O release mantém a foto Verona autorizada e usa arte nativa por categoria nos outros restaurantes.

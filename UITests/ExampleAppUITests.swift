@@ -51,16 +51,22 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         let routeName = app.textFields["route-name-field"]
         tap(createRoute, until: routeName)
         routeName.tap()
-        routeName.typeText("Sabores do DF")
+        routeName.typeText("Fim de semana")
         app.buttons["save-route"].tap()
 
         let routeLink = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'route-'" )).firstMatch
         XCTAssertTrue(routeLink.waitForExistence(timeout: 5))
         routeLink.tap()
         app.buttons["add-restaurants"].tap()
-        let firstRestaurant = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'add-restaurant-'" )).firstMatch
+        let addRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'add-restaurant-'" ))
+        let firstRestaurant = addRows.firstMatch
         XCTAssertTrue(firstRestaurant.waitForExistence(timeout: 5))
-        firstRestaurant.tap()
+        for index in 0..<4 {
+            let row = addRows.element(boundBy: index)
+            if row.waitForExistence(timeout: 3) {
+                row.tap()
+            }
+        }
         XCTAssertEqual(firstRestaurant.value as? String, "Selecionado")
         capture(app, named: "restaurantes-lugar-selecionado")
         app.buttons["done-adding-restaurants"].tap()
@@ -92,6 +98,9 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         app.buttons["save-visit"].tap()
         XCTAssertTrue(app.staticTexts["Meu diário"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
+
+        recordVisit(app, searching: "Verona", rowID: "duogourmet-verona-ristorante")
+        recordVisit(app, searching: "Farol", rowID: "duogourmet-ourico-restaurante-farol")
 
         tapTab(app, "Salvos")
         XCTAssertTrue(app.navigationBars["Salvos"].waitForExistence(timeout: 5))
@@ -165,6 +174,23 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         if expected.waitForExistence(timeout: timeout) { return }
         if element.exists && element.isHittable { element.tap() }
         XCTAssertTrue(expected.waitForExistence(timeout: timeout), "\(expected) did not appear", file: file, line: line)
+    }
+
+    /// Registra uma visita num restaurante achado pela busca da Início (usado para deixar as capturas mais cheias).
+    private func recordVisit(_ app: XCUIApplication, searching term: String, rowID: String) {
+        let search = app.textFields["restaurant-search-field"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + term + "\n")
+        let row = app.descendants(matching: .any).matching(identifier: "row-\(rowID)").firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        row.tap()
+        XCTAssertTrue(app.buttons["record-visit"].waitForExistence(timeout: 5))
+        app.buttons["record-visit"].tap()
+        XCTAssertTrue(app.buttons["save-visit"].waitForExistence(timeout: 5))
+        app.buttons["save-visit"].tap()
+        XCTAssertTrue(app.staticTexts["Meu diário"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
     }
 
     private func tapTab(_ app: XCUIApplication, _ name: String) {
