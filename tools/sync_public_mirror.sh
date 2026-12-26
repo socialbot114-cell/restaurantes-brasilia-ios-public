@@ -16,7 +16,10 @@ MIRROR="${PUBLIC_MIRROR_DIR:-$HOME/.cache/restaurantes-brasilia-public-mirror}"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ALLOWED_IMAGESET="VeronaRistorante.imageset"
 SIZE_WARN_MB=30
-REMOVED_WORKFLOWS=(release.yml screenshots.yml submit-app-store-review.yml xcode-cloud-build.yml)
+# Workflows com credenciais Apple: removidos do espelho. screenshots.yml fica de
+# propósito (não usa segredos; disparo manual com `gh workflow run screenshots.yml`).
+# A guarda (f) reprova qualquer workflow restante que contenha `secrets.`.
+REMOVED_WORKFLOWS=(release.yml submit-app-store-review.yml xcode-cloud-build.yml)
 
 PUSH=0
 MSG="Sync public mirror snapshot"
@@ -134,6 +137,18 @@ $hits"
   size_kb="$(du -sk "$SNAP" | cut -f1)"
   if (( size_kb > SIZE_WARN_MB * 1024 )); then
     echo "AVISO (e): snapshot com $((size_kb / 1024)) MB, acima de ${SIZE_WARN_MB} MB" >&2
+  fi
+
+  # Workflows restantes não podem depender de segredos (credenciais Apple).
+  if [[ -d "$SNAP/.github/workflows" ]]; then
+    rc=0
+    hits="$(grep -rlF -- 'secrets.' "$SNAP/.github/workflows")" || rc=$?
+    if (( rc == 0 )); then
+      die "guarda (f): workflow restante usa 'secrets.' (credenciais); inclua-o em REMOVED_WORKFLOWS ou remova a dependência de segredos:
+$hits"
+    elif (( rc != 1 )); then
+      die "guarda (f): falha ao executar grep (código $rc)"
+    fi
   fi
 
   files="$(find "$SNAP" -type f | wc -l)"

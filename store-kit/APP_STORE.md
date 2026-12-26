@@ -51,11 +51,12 @@ A ordem acompanha `APP_STORE_SCREENSHOTS` em `tools/submit_app_store_review.py`:
 | 2 | `screenshots/iphone/02-restaurantes-verona-busca.png` / `screenshots/ipad/02-restaurantes-verona-busca.png` | Busca por Verona |
 | 3 | `screenshots/iphone/03-restaurantes-detalhe.png` / `screenshots/ipad/03-restaurantes-detalhe.png` | Ficha do restaurante |
 | 4 | `screenshots/iphone/04-restaurantes-explore.png` / `screenshots/ipad/04-restaurantes-explore.png` | Explorar |
-| 5 | `screenshots/iphone/05-restaurantes-visitados.png` / `screenshots/ipad/05-restaurantes-visitados.png` | Salvos → Visitados |
-| 6 | `screenshots/iphone/06-restaurantes-roteiro-planejado.png` / `screenshots/ipad/06-restaurantes-roteiro-planejado.png` | Roteiro planejado |
+| 5 | `screenshots/iphone/05-restaurantes-mapa.png` / `screenshots/ipad/05-restaurantes-mapa.png` | Mapa geral |
+| 6 | `screenshots/iphone/06-restaurantes-visitados.png` / `screenshots/ipad/06-restaurantes-visitados.png` | Salvos → Visitados |
+| 7 | `screenshots/iphone/07-restaurantes-roteiro-planejado.png` / `screenshots/ipad/07-restaurantes-roteiro-planejado.png` | Roteiro planejado |
 
-- `screenshots/iphone/` — 6 imagens, `1206 × 2622 px`.
-- `screenshots/ipad/` — 6 imagens, `2064 × 2752 px`.
+- `screenshots/iphone/` — 7 imagens, `1206 × 2622 px`.
+- `screenshots/ipad/` — 7 imagens, `2064 × 2752 px`.
 
 As capturas versionadas na pasta `screenshots/` são da versão anterior. Gere um novo conjunto para iPhone e iPad depois das alterações visuais da 2.0.0 e use o ID dessa execução no workflow de submissão. A ordem acima acompanha o fluxo exercitado pelos testes de interface.
 

@@ -35,6 +35,7 @@ APP_STORE_SCREENSHOTS = (
     "restaurantes-verona-busca",
     "restaurantes-detalhe",
     "restaurantes-explore",
+    "restaurantes-mapa",
     "restaurantes-visitados",
     "restaurantes-roteiro-planejado",
 )

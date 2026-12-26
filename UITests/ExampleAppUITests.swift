@@ -150,6 +150,8 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         let generalMap = app.descendants(matching: .any).matching(identifier: "general-map").firstMatch
         let mapView = app.maps.firstMatch
         XCTAssertTrue(generalMap.waitForExistence(timeout: 15) || mapView.exists, "O mapa geral não apareceu.")
+        Thread.sleep(forTimeInterval: 4)
+        capture(app, named: "restaurantes-mapa")
 
         let close = app.buttons["map-close"]
         XCTAssertTrue(close.waitForExistence(timeout: 5))

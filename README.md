@@ -22,14 +22,14 @@ O release fica bloqueado até a origem e os direitos do catálogo serem revisado
 
 ### Espelho público para CI
 
-O CI gratuito roda num espelho público sem histórico, sem `artefatos/`, `reports/` e os workflows que usam credenciais da Apple. Ele é sincronizado por:
+O CI gratuito roda num espelho público sem histórico, sem `artefatos/`, `reports/` e sem os três workflows que usam credenciais da Apple (`release.yml`, `submit-app-store-review.yml` e `xcode-cloud-build.yml`). O `screenshots.yml` permanece no espelho porque não usa segredos: gera as capturas da App Store e é disparado manualmente com `gh workflow run screenshots.yml -R socialbot114-cell/restaurantes-brasilia-ios-public`. Ele é sincronizado por:
 
 ```bash
 tools/sync_public_mirror.sh                  # dry-run: monta o snapshot e mostra git status/diff stat, sem push
 tools/sync_public_mirror.sh --push -m "msg"  # commita no clone do espelho e faz push para origin main
 ```
 
-O clone fica em `PUBLIC_MIRROR_DIR` (padrão `~/.cache/restaurantes-brasilia-public-mirror`); sem `--push` é só dry-run. As guardas abortam se o snapshot tiver `*.imageset` extra, chaves, perfis ou `.env`, ou caminhos `/home/<usuário>`.
+O clone fica em `PUBLIC_MIRROR_DIR` (padrão `~/.cache/restaurantes-brasilia-public-mirror`); sem `--push` é só dry-run. As guardas abortam se o snapshot tiver `*.imageset` extra, chaves, perfis ou `.env`, caminhos `/home/<usuário>`, ou algum workflow restante que contenha `secrets.`.
 
 ## Revisão visual de imagens
 
