@@ -144,17 +144,15 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
 
         let openMap = app.buttons["explore-open-map"]
         XCTAssertTrue(openMap.waitForExistence(timeout: 5))
-        openMap.tap()
 
         // SwiftUI Map expõe XCUIElementType.map; a busca em descendants cobre qualquer tipo.
         let generalMap = app.descendants(matching: .any).matching(identifier: "general-map").firstMatch
-        let mapView = app.maps.firstMatch
-        XCTAssertTrue(generalMap.waitForExistence(timeout: 15) || mapView.exists, "O mapa geral não apareceu.")
+        tap(openMap, until: generalMap, timeout: 20)
         Thread.sleep(forTimeInterval: 4)
         capture(app, named: "restaurantes-mapa")
 
         let close = app.buttons["map-close"]
-        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
         close.tap()
         XCTAssertTrue(generalMap.waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.buttons["explore-open-map"].waitForExistence(timeout: 15))
@@ -162,11 +160,11 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
 
     /// Taps `element` and waits for `expected`; retries once because slow
     /// CI simulators (notably iPad) sometimes drop the first tap.
-    private func tap(_ element: XCUIElement, until expected: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+    private func tap(_ element: XCUIElement, until expected: XCUIElement, timeout: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) {
         element.tap()
-        if expected.waitForExistence(timeout: 15) { return }
+        if expected.waitForExistence(timeout: timeout) { return }
         if element.exists && element.isHittable { element.tap() }
-        XCTAssertTrue(expected.waitForExistence(timeout: 15), "\(expected) did not appear", file: file, line: line)
+        XCTAssertTrue(expected.waitForExistence(timeout: timeout), "\(expected) did not appear", file: file, line: line)
     }
 
     private func tapTab(_ app: XCUIApplication, _ name: String) {
