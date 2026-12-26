@@ -20,8 +20,7 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
 
         let search = app.textFields["restaurant-search-field"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText("Verona\n")
+        typeIntoSearch(search, "Verona\n", in: app)
         let verona = app.descendants(matching: .any)
             .matching(identifier: "row-duogourmet-verona-ristorante")
             .firstMatch
@@ -176,12 +175,21 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         XCTAssertTrue(expected.waitForExistence(timeout: timeout), "\(expected) did not appear", file: file, line: line)
     }
 
+    /// Toca o campo e espera o teclado; se o foco falhar (simulador lento), toca de novo antes de digitar.
+    private func typeIntoSearch(_ field: XCUIElement, _ text: String, in app: XCUIApplication) {
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 4) {
+            field.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 6)
+        }
+        field.typeText(text)
+    }
+
     /// Registra uma visita num restaurante achado pela busca da Início (usado para deixar as capturas mais cheias).
     private func recordVisit(_ app: XCUIApplication, searching term: String, rowID: String) {
         let search = app.textFields["restaurant-search-field"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + term + "\n")
+        typeIntoSearch(search, String(repeating: XCUIKeyboardKey.delete.rawValue, count: 30) + term + "\n", in: app)
         let row = app.descendants(matching: .any).matching(identifier: "row-\(rowID)").firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 8))
         row.tap()

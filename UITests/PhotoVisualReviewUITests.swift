@@ -59,8 +59,17 @@ final class PhotoVisualReviewUITests: XCTestCase {
     private func enterSearch(_ query: String, in app: XCUIApplication) {
         let search = app.textFields["restaurant-search-field"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText("\(query)\n")
+        typeIntoSearch(search, "\(query)\n", in: app)
+    }
+
+    /// Toca o campo e espera o teclado; se o foco falhar (simulador lento), toca de novo antes de digitar.
+    private func typeIntoSearch(_ field: XCUIElement, _ text: String, in app: XCUIApplication) {
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 4) {
+            field.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 6)
+        }
+        field.typeText(text)
     }
 
     private func tapTab(_ app: XCUIApplication, named name: String) {

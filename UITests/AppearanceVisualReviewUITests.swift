@@ -66,8 +66,7 @@ final class AppearanceVisualReviewUITests: XCTestCase {
         let search = app.textFields["restaurant-search-field"].firstMatch
         _ = search.waitForExistence(timeout: 5)
         scrollUntilHittable(search, in: app)
-        search.tap()
-        search.typeText("313 Drink Bar\n")
+        typeIntoSearch(search, "313 Drink Bar\n", in: app)
 
         let catalogRow = app.descendants(matching: .any)
             .matching(identifier: "row-duogourmet-313-drink-bar")
@@ -89,6 +88,16 @@ final class AppearanceVisualReviewUITests: XCTestCase {
         selectTab("Roteiros", in: app)
         _ = app.navigationBars["Roteiros"].waitForExistence(timeout: 5)
         capture(app, named: "\(prefix)-05-routes")
+    }
+
+    /// Toca o campo e espera o teclado; se o foco falhar (simulador lento), toca de novo antes de digitar.
+    private func typeIntoSearch(_ field: XCUIElement, _ text: String, in app: XCUIApplication) {
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 4) {
+            field.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 6)
+        }
+        field.typeText(text)
     }
 
     /// Swipes up until `element` is hittable, so captures include content below the fold
