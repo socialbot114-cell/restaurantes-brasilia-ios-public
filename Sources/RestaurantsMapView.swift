@@ -135,7 +135,7 @@ struct RestaurantsMapView<Detail: View>: View {
             Text("\(located.count) de \(restaurants.count) lugares com ponto no mapa.")
                 .font(.footnote.weight(.semibold))
             if located.count < restaurants.count {
-                Text("Os demais ainda não têm ponto confirmado. Os pontos encontrados pelo Mapas podem ser aproximados.")
+                Text("Os demais ainda não têm ponto no catálogo. Alguns pontos são da quadra ou foram achados pelo Mapas, então podem ser aproximados.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 12) {

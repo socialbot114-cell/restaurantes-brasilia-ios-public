@@ -58,7 +58,7 @@ A ordem acompanha `APP_STORE_SCREENSHOTS` em `tools/submit_app_store_review.py`:
 - `screenshots/iphone/` — 7 imagens, `1206 × 2622 px`.
 - `screenshots/ipad/` — 7 imagens, `2064 × 2752 px`.
 
-As capturas versionadas em `screenshots/` foram geradas em 2026-12-26 pelo workflow `screenshots.yml` (execução 51899336217 do espelho público, commit c0fb491, iPhone 17 e iPad Pro 13-inch (M5), iOS 26.5) a partir do build 2.0.0 e normalizadas para os tamanhos da loja. As telas 06 (Visitados) e 07 (Roteiro planejado) têm pouco conteúdo; vale enriquecer os dados de exemplo do UITest antes da submissão final.
+As capturas versionadas em `screenshots/` foram geradas em 2026-12-26 pelo workflow `screenshots.yml` (execução 51899336217 do espelho público, commit c0fb491, iPhone 17 e iPad Pro 13-inch (M5), iOS 26.5) a partir do build 2.0.0 e normalizadas para os tamanhos da loja. As telas 06 (Visitados, 3 visitas) e 07 (Roteiro planejado, 4 lugares) foram regeradas na execução 51967047037 (commit 500ac93) com dados de exemplo mais cheios.
 
 ## Envio
 

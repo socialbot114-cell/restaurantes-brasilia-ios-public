@@ -179,6 +179,30 @@ final class RestaurantDomainTests: XCTestCase {
         XCTAssertNil(geoRestaurant(lat: nil, lon: nil, precision: nil).exactCoordinate)
     }
 
+    func testBlockCoordinateReturnsValidQuadraCoordinate() throws {
+        let place = geoRestaurant(lat: -15.7942, lon: -47.8822, precision: "block")
+        let coordinate = try XCTUnwrap(place.blockCoordinate)
+        XCTAssertEqual(coordinate.latitude, -15.7942, accuracy: 0.0001)
+        XCTAssertEqual(coordinate.longitude, -47.8822, accuracy: 0.0001)
+    }
+
+    func testBlockCoordinateIsNilForOtherPrecisions() {
+        XCTAssertNil(geoRestaurant(lat: -15.7942, lon: -47.8822, precision: "address").blockCoordinate)
+        XCTAssertNil(geoRestaurant(lat: -15.7942, lon: -47.8822, precision: "neighborhood").blockCoordinate)
+        XCTAssertNil(geoRestaurant(lat: -15.7942, lon: -47.8822, precision: nil).blockCoordinate)
+    }
+
+    func testBlockCoordinateRejectsPointsOutsideFederalDistrict() {
+        // São Paulo: fora da caixa do DF em latitude e longitude.
+        XCTAssertNil(geoRestaurant(lat: -23.5505, lon: -46.6333, precision: "block").blockCoordinate)
+        // Longitude dentro da caixa, latitude fora.
+        XCTAssertNil(geoRestaurant(lat: -14.0, lon: -47.8822, precision: "block").blockCoordinate)
+    }
+
+    func testExactCoordinateIgnoresBlockPoints() {
+        XCTAssertNil(geoRestaurant(lat: -15.7942, lon: -47.8822, precision: "block").exactCoordinate)
+    }
+
     private func geoRestaurant(lat: Double?, lon: Double?, precision: String?) -> Restaurant {
         Restaurant(id: "geo", name: "Lugar", category: nil, neighborhood: nil, address: "CLS 405", phone: nil, website: nil, rating: nil, reviewCount: nil, source: "test", sourceURL: nil, lastVerified: "2026-01-01", dataStatus: "verified", lat: lat, lon: lon, geoPrecision: precision)
     }

@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Geocode catalog restaurants that have no coordinates, using Nominatim (OpenStreetMap).
 
-Fallback layers, tried in order for each restaurant without lat/lon:
-  1. geo_precision "address": "<name>, <address>, Brasília, DF"
-  2. geo_precision "address": "<address>, Brasília, DF"
-  3. geo_precision "neighborhood": centroid of the "address" restaurants in the same
-     neighborhood (needs at least 2 of them), else a geocode of "<neighborhood>, Brasília, DF".
+Fallback layers, tried in order:
+  1. geo_precision "address" (restaurants without lat/lon): "<name>, <address>, Brasília, DF",
+     then "<address>, Brasília, DF".
+  2. geo_precision "block" (~150 m): restaurants in a Plano Piloto neighborhood whose address
+     carries a Brasília block code ("CLS 313", "SCLN 310", "Comércio Local Norte 403", ...).
+     The code is geocoded as "CLS 313, Brasília, DF" and, for commercial sectors, as the
+     residential twin "SQS 313, Brasília, DF". A hit counts only when its display name carries
+     the same code and number as a standalone token. This layer also upgrades restaurants that
+     only have a neighborhood centroid; a "block" result is never overwritten by a centroid.
+  3. geo_precision "neighborhood" (restaurants still without lat/lon): centroid of the "address"
+     restaurants in the same neighborhood (needs at least 2 of them), else a geocode of
+     "<neighborhood>, Brasília, DF".
 Restaurants without a reliable result keep no lat/lon/geo_precision.
 
 Every result must lie inside the Federal District box and, when Nominatim reports a
@@ -45,6 +52,19 @@ DF_STATE = "distrito federal"
 # Administrative areas: a restaurant must not resolve to one of these in address layers.
 AREA_CLASSES = {"place", "boundary"}
 MIN_CENTROID_POINTS = 2
+# Only these neighborhoods use the Plano Piloto block codes; elsewhere "CLS", "QS", ... are ambiguous.
+PLANO_PILOTO_NEIGHBORHOODS = {"Asa Sul", "Asa Norte", "Sudoeste", "Noroeste", "Octogonal", "Cruzeiro"}
+# Longer codes come first so that alternation prefers "CLSW" over "CLS".
+BLOCK_CODES = ("SCLN", "SCLS", "CLSW", "CRSW", "SQSW", "SQNW", "CRNW", "CLS", "CLN", "SQS", "SQN", "CRS", "CRN", "EQS", "EQN")
+BLOCK_ALIASES = {"SCLN": "CLN", "SCLS": "CLS"}
+# Residential sector with the same block numbers, tried after the commercial sector.
+RESIDENTIAL_TWIN = {"CLS": "SQS", "CRS": "SQS", "EQS": "SQS", "CLN": "SQN", "CRN": "SQN", "EQN": "SQN"}
+BLOCK_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])"
+    r"(?:Com[ée]rcio\s+Local\s+(?P<side>Norte|Sul)|(?P<code>" + "|".join(BLOCK_CODES) + r"))"
+    r"[\s.\-]*(?P<number>\d{1,3})(?!\d)",
+    re.IGNORECASE,
+)
 
 Candidate = dict[str, Any]
 Lookup = Callable[[str], list[Candidate]]
@@ -134,6 +154,60 @@ def resolve_address(restaurant: dict[str, Any], lookup: Lookup) -> tuple[float, 
     return None
 
 
+def parse_block_code(restaurant: dict[str, Any]) -> tuple[str, str] | None:
+    """First Brasília block code in a Plano Piloto address, e.g. ('CLS', '313') for 'Asa Sul CLS 313 bloco B'."""
+    if restaurant.get("neighborhood") not in PLANO_PILOTO_NEIGHBORHOODS:
+        return None
+    match = BLOCK_PATTERN.search(restaurant.get("address") or "")
+    if not match:
+        return None
+    if match.group("code"):
+        code = match.group("code").upper()
+        code = BLOCK_ALIASES.get(code, code)
+    else:
+        code = "CLN" if match.group("side").lower() == "norte" else "CLS"
+    return code, match.group("number")
+
+
+def block_codes(code: str) -> list[str]:
+    """The block sector and its residential twin when it has one: CLS -> [CLS, SQS], SQS -> [SQS]."""
+    twin = RESIDENTIAL_TWIN.get(code)
+    return [code, twin] if twin else [code]
+
+
+def block_queries(code: str, number: str) -> list[str]:
+    return [f"{sector} {number}, {CITY_SUFFIX}" for sector in block_codes(code)]
+
+
+def block_token_pattern(accepted: str) -> re.Pattern[str]:
+    """Matches '<CODE> <number>' as a standalone token, e.g. 'CLS 313' but not 'CLS 3130' or 'XCLS 313'."""
+    code, number = accepted.split()
+    return re.compile(rf"(?<![A-Za-z0-9]){re.escape(code)}\s*{re.escape(number)}(?!\d)", re.IGNORECASE)
+
+
+def pick_block_candidate(candidates: list[Candidate], accepted_codes: list[str]) -> Candidate | None:
+    """First hit (any OSM class) whose display name carries one of the accepted block tokens."""
+    patterns = [block_token_pattern(accepted) for accepted in accepted_codes]
+    for candidate in candidates:
+        display = candidate.get("display_name", "")
+        if any(pattern.search(display) for pattern in patterns):
+            return candidate
+    return None
+
+
+def resolve_block(restaurant: dict[str, Any], lookup: Lookup) -> tuple[float, float] | None:
+    parsed = parse_block_code(restaurant)
+    if parsed is None:
+        return None
+    code, number = parsed
+    accepted = [f"{sector} {number}" for sector in block_codes(code)]
+    for query in block_queries(code, number):
+        candidate = pick_block_candidate(lookup(query), accepted)
+        if candidate:
+            return candidate["lat"], candidate["lon"]
+    return None
+
+
 def neighborhood_centroid(records: list[dict[str, Any]], neighborhood: str) -> tuple[float, float] | None:
     points = [
         (record["lat"], record["lon"])
@@ -179,6 +253,14 @@ def apply_coordinates(records: list[dict[str, Any]], lookup: Lookup) -> int:
         hit = resolve_address(record, lookup)
         if hit:
             set_coordinates(record, *hit, "address")
+            added += 1
+    # Block pass: also upgrades neighborhood centroids; "address" and "block" results are final.
+    for record in records:
+        if record.get("geo_precision") in ("address", "block"):
+            continue
+        hit = resolve_block(record, lookup)
+        if hit:
+            set_coordinates(record, *hit, "block")
             added += 1
     for record in records:
         if has_coordinates(record):

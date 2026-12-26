@@ -42,9 +42,17 @@ struct Restaurant: Codable, Identifiable, Hashable {
     }
 
     /// Coordenada usável como pin: só para `geo_precision == "address"` dentro da caixa do DF.
-    /// Centróides de bairro ("neighborhood") nunca são retornados.
+    /// Centróides de bairro ("neighborhood") e pontos de quadra ("block") nunca são retornados.
     var exactCoordinate: CLLocationCoordinate2D? {
         guard geoPrecision == "address", let latitude = lat, let longitude = lon else { return nil }
+        guard Self.federalDistrictLatitudeRange.contains(latitude),
+              Self.federalDistrictLongitudeRange.contains(longitude) else { return nil }
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
+
+    /// Ponto no nível da quadra (`geo_precision == "block"`, ~150 m): serve como pin aproximado, nunca como endereço exato.
+    var blockCoordinate: CLLocationCoordinate2D? {
+        guard geoPrecision == "block", let latitude = lat, let longitude = lon else { return nil }
         guard Self.federalDistrictLatitudeRange.contains(latitude),
               Self.federalDistrictLongitudeRange.contains(longitude) else { return nil }
         return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)

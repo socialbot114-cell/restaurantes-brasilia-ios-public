@@ -41,10 +41,13 @@ final class RestaurantLocationStore: ObservableObject {
         }
     }
 
-    /// Coordenada exata do catálogo, se houver; senão o resultado já salvo em cache.
+    /// Coordenada exata ou de quadra do catálogo, se houver; senão o resultado já salvo em cache.
     func cachedLocation(for restaurant: Restaurant) -> ResolvedLocation? {
         if let exact = restaurant.exactCoordinate {
             return ResolvedLocation(latitude: exact.latitude, longitude: exact.longitude, name: nil)
+        }
+        if let block = restaurant.blockCoordinate {
+            return ResolvedLocation(latitude: block.latitude, longitude: block.longitude, name: nil)
         }
         return locations[restaurant.id]
     }

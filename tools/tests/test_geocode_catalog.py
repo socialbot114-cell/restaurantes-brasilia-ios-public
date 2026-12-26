@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import math
 import sys
@@ -229,6 +231,220 @@ class ProcessingTests(unittest.TestCase):
         text = CATALOG_PATH.read_text(encoding="utf-8")
 
         self.assertEqual(gc.dump_catalog(json.loads(text)), text)
+
+
+def in_neighborhood(address, neighborhood="Asa Sul"):
+    return {"name": "Nome", "address": address, "neighborhood": neighborhood}
+
+
+class BlockCodeParsingTests(unittest.TestCase):
+    def test_parses_commercial_block_in_asa_sul_address(self):
+        self.assertEqual(gc.parse_block_code(in_neighborhood("Asa Sul CLS 313 bloco B loja 1")), ("CLS", "313"))
+
+    def test_parses_long_commercial_form(self):
+        restaurant = in_neighborhood("Asa Norte Comércio Local Norte 403", "Asa Norte")
+
+        self.assertEqual(gc.parse_block_code(restaurant), ("CLN", "403"))
+
+    def test_parses_scln_as_north_commercial_sector(self):
+        self.assertEqual(gc.parse_block_code(in_neighborhood("SCLN 310", "Asa Norte")), ("CLN", "310"))
+
+    def test_parses_block_followed_by_text(self):
+        self.assertEqual(gc.parse_block_code(in_neighborhood("CLN 109 Norte", "Asa Norte")), ("CLN", "109"))
+
+    def test_parses_residential_and_w_codes_and_is_case_insensitive(self):
+        self.assertEqual(gc.parse_block_code(in_neighborhood("SQS 208")), ("SQS", "208"))
+        self.assertEqual(gc.parse_block_code(in_neighborhood("CRN 706/707", "Cruzeiro")), ("CRN", "706"))
+        self.assertEqual(gc.parse_block_code(in_neighborhood("Asa Sul, cls 313")), ("CLS", "313"))
+        self.assertEqual(gc.parse_block_code(in_neighborhood("CLSW 103")), ("CLSW", "103"))
+
+    def test_first_code_in_the_address_wins(self):
+        self.assertEqual(gc.parse_block_code(in_neighborhood("SQS 312 e CLS 313")), ("SQS", "312"))
+
+    def test_rejects_neighborhoods_outside_plano_piloto(self):
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("QS 5 Lote 1", "Águas Claras")))
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("CLS 313", "Taguatinga")))
+
+    def test_rejects_addresses_without_a_block_code(self):
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("SHIS QI 5 Bloco B loja 1")))
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("")))
+        self.assertIsNone(gc.parse_block_code({"name": "Nome", "address": "CLS 313", "neighborhood": None}))
+
+    def test_rejects_numbers_longer_than_three_digits(self):
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("CLS 3130")))
+
+
+class BlockQueryTests(unittest.TestCase):
+    def test_commercial_sector_queries_itself_then_its_residential_twin(self):
+        self.assertEqual(
+            gc.block_queries("CLS", "313"),
+            ["CLS 313, Brasília, DF", "SQS 313, Brasília, DF"],
+        )
+
+    def test_north_sectors_use_sqn_as_residential_twin(self):
+        self.assertEqual(gc.block_queries("CLN", "109"), ["CLN 109, Brasília, DF", "SQN 109, Brasília, DF"])
+        self.assertEqual(gc.block_queries("EQN", "110"), ["EQN 110, Brasília, DF", "SQN 110, Brasília, DF"])
+
+    def test_residential_sector_has_a_single_query(self):
+        self.assertEqual(gc.block_queries("SQS", "208"), ["SQS 208, Brasília, DF"])
+
+    def test_queries_have_no_duplicates(self):
+        for code in gc.BLOCK_CODES:
+            queries = gc.block_queries(code, "105")
+            self.assertEqual(len(queries), len(set(queries)), code)
+
+
+class BlockCandidateTests(unittest.TestCase):
+    def test_picks_the_highway_carrying_the_block_token(self):
+        candidates = [
+            candidate(-15.8300, -47.9300, cls="highway", display="CLS 3130, SQS 3131, Asa Sul"),
+            candidate(-15.8242, -47.9188, cls="highway", display="CLS 313, SQS 312, Asa Sul"),
+        ]
+
+        found = gc.pick_block_candidate(candidates, ["CLS 313", "SQS 313"])
+
+        self.assertEqual((found["lat"], found["lon"]), (-15.8242, -47.9188))
+
+    def test_rejects_other_block_numbers_and_sectors(self):
+        candidates = [
+            candidate(-15.80, -47.90, cls="highway", display="CLS 3130, Asa Sul"),
+            candidate(-15.81, -47.91, cls="highway", display="CLS 31, Asa Sul"),
+            candidate(-15.82, -47.92, cls="landuse", display="CLN 313, Asa Norte"),
+            candidate(-15.83, -47.93, cls="highway", display="XCLS 313, Asa Sul"),
+        ]
+
+        self.assertIsNone(gc.pick_block_candidate(candidates, ["CLS 313"]))
+
+    def test_accepts_the_residential_twin_and_any_osm_class(self):
+        candidates = [candidate(-15.82, -47.92, cls="place", display="SQS 313, Asa Sul")]
+
+        found = gc.pick_block_candidate(candidates, ["CLS 313", "SQS 313"])
+
+        self.assertEqual(found["osm_class"], "place")
+
+    def test_landuse_hits_are_accepted_when_they_carry_the_token(self):
+        candidates = [candidate(-15.77, -47.88, cls="landuse", display="CLN 109/110, Asa Norte")]
+
+        self.assertIsNotNone(gc.pick_block_candidate(candidates, ["CLN 109", "SQN 109"]))
+
+
+class ResolveBlockTests(unittest.TestCase):
+    def test_uses_residential_twin_when_commercial_query_misses(self):
+        restaurant = in_neighborhood("Asa Sul CLS 313 bloco B loja 1")
+        lookup = FakeLookup({"SQS 313, Brasília, DF": [candidate(-15.82, -47.92, cls="place", display="SQS 313, Asa Sul")]})
+
+        found = gc.resolve_block(restaurant, lookup)
+
+        self.assertEqual(found, (-15.82, -47.92))
+        self.assertEqual(lookup.queries, ["CLS 313, Brasília, DF", "SQS 313, Brasília, DF"])
+
+    def test_returns_none_when_no_query_carries_the_token(self):
+        restaurant = in_neighborhood("CLS 313")
+        lookup = FakeLookup({"CLS 313, Brasília, DF": [candidate(-15.8, -47.9, display="CLS 3130, Asa Sul")]})
+
+        self.assertIsNone(gc.resolve_block(restaurant, lookup))
+        self.assertEqual(len(lookup.queries), 2)
+
+    def test_no_lookup_without_a_block_code(self):
+        lookup = FakeLookup()
+
+        self.assertIsNone(gc.resolve_block(in_neighborhood("SHIS QI 5"), lookup))
+        self.assertEqual(lookup.queries, [])
+
+
+class BlockLayerTests(unittest.TestCase):
+    def test_upgrades_neighborhood_centroid_to_block(self):
+        record = {
+            "id": "a",
+            "name": "A",
+            "neighborhood": "Asa Sul",
+            "address": "Asa Sul CLS 313 bloco B",
+            "lat": -15.81,
+            "lon": -47.91,
+            "geo_precision": "neighborhood",
+        }
+        lookup = FakeLookup(
+            {"CLS 313, Brasília, DF": [candidate(-15.8242, -47.9188, cls="highway", display="CLS 313, SQS 312, Asa Sul")]}
+        )
+
+        added = gc.apply_coordinates([record], lookup)
+
+        self.assertEqual(added, 1)
+        self.assertEqual(record["geo_precision"], "block")
+        self.assertEqual((record["lat"], record["lon"]), (-15.8242, -47.9188))
+
+    def test_address_records_are_left_untouched_and_not_queried(self):
+        record = {
+            "id": "a",
+            "name": "A",
+            "neighborhood": "Asa Sul",
+            "address": "Asa Sul CLS 313 bloco B",
+            "lat": -15.7939,
+            "lon": -47.8828,
+            "geo_precision": "address",
+        }
+        lookup = FakeLookup({"CLS 313, Brasília, DF": [candidate(-15.8242, -47.9188, display="CLS 313, Asa Sul")]})
+
+        added = gc.apply_coordinates([record], lookup)
+
+        self.assertEqual(added, 0)
+        self.assertEqual(record["geo_precision"], "address")
+        self.assertEqual((record["lat"], record["lon"]), (-15.7939, -47.8828))
+        self.assertEqual(lookup.queries, [])
+
+    def test_block_beats_neighborhood_centroid_for_records_without_coordinates(self):
+        records = [
+            {"id": "a", "name": "A", "neighborhood": "Asa Sul", "address": "QI 1", "lat": -15.80, "lon": -47.90, "geo_precision": "address"},
+            {"id": "b", "name": "B", "neighborhood": "Asa Sul", "address": "QI 2", "lat": -15.82, "lon": -47.92, "geo_precision": "address"},
+            {"id": "c", "name": "C", "neighborhood": "Asa Sul", "address": "CLS 313 bloco B"},
+        ]
+        lookup = FakeLookup({"CLS 313, Brasília, DF": [candidate(-15.8242, -47.9188, display="CLS 313, Asa Sul")]})
+
+        added = gc.apply_coordinates(records, lookup)
+
+        self.assertEqual(added, 1)
+        self.assertEqual(records[2]["geo_precision"], "block")
+        self.assertEqual((records[2]["lat"], records[2]["lon"]), (-15.8242, -47.9188))
+
+    def test_falls_back_to_neighborhood_centroid_only_when_block_fails(self):
+        records = [
+            {"id": "a", "name": "A", "neighborhood": "Asa Sul", "address": "QI 1", "lat": -15.80, "lon": -47.90, "geo_precision": "address"},
+            {"id": "b", "name": "B", "neighborhood": "Asa Sul", "address": "QI 2", "lat": -15.82, "lon": -47.92, "geo_precision": "address"},
+            {"id": "c", "name": "C", "neighborhood": "Asa Sul", "address": "CLS 313 bloco B"},
+        ]
+        lookup = FakeLookup({"CLS 313, Brasília, DF": [candidate(-15.9, -47.95, display="CLS 3130, Asa Sul")]})
+
+        added = gc.apply_coordinates(records, lookup)
+
+        self.assertEqual(added, 1)
+        self.assertEqual(records[2]["geo_precision"], "neighborhood")
+        self.assertEqual((records[2]["lat"], records[2]["lon"]), (-15.81, -47.91))
+
+    def test_existing_block_is_never_overwritten_by_centroid_or_requeried(self):
+        records = [
+            {"id": "a", "name": "A", "neighborhood": "Asa Sul", "address": "QI 1", "lat": -15.80, "lon": -47.90, "geo_precision": "address"},
+            {"id": "b", "name": "B", "neighborhood": "Asa Sul", "address": "QI 2", "lat": -15.82, "lon": -47.92, "geo_precision": "address"},
+            {"id": "c", "name": "C", "neighborhood": "Asa Sul", "address": "CLS 313 bloco B", "lat": -15.8242, "lon": -47.9188, "geo_precision": "block"},
+        ]
+        lookup = FakeLookup()
+
+        added = gc.apply_coordinates(records, lookup)
+
+        self.assertEqual(added, 0)
+        self.assertEqual(records[2]["geo_precision"], "block")
+        self.assertEqual((records[2]["lat"], records[2]["lon"]), (-15.8242, -47.9188))
+        self.assertEqual(lookup.queries, [])
+
+    def test_summary_counts_block_precision(self):
+        records = [
+            {"id": "a", "name": "A", "neighborhood": "Asa Sul", "address": "CLS 313", "lat": -15.8242, "lon": -47.9188, "geo_precision": "block"},
+        ]
+        output = io.StringIO()
+
+        with contextlib.redirect_stdout(output):
+            gc.print_summary(records)
+
+        self.assertIn("  block: 1", output.getvalue())
 
 
 class CacheAndRateLimitTests(unittest.TestCase):

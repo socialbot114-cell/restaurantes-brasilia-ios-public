@@ -37,6 +37,47 @@ final class RestaurantLocationStoreTests: XCTestCase {
         XCTAssertEqual(calls, 0)
     }
 
+    func testAddressRestaurantStillReturnsExactCoordinateFromCachedLocation() throws {
+        var calls = 0
+        let store = RestaurantLocationStore(defaults: defaults, searcher: { _ in
+            calls += 1
+            return nil
+        })
+        let restaurant = try makeRestaurant(
+            id: "endereco",
+            extraFields: #","lat":-15.7801,"lon":-47.9292,"geo_precision":"address""#
+        )
+
+        let cached = store.cachedLocation(for: restaurant)
+
+        XCTAssertEqual(cached?.latitude, -15.7801)
+        XCTAssertEqual(cached?.longitude, -47.9292)
+        XCTAssertNil(cached?.name)
+        XCTAssertEqual(calls, 0)
+    }
+
+    func testBlockRestaurantUsesQuadraCoordinateWithoutSearching() async throws {
+        var calls = 0
+        let store = RestaurantLocationStore(defaults: defaults, searcher: { _ in
+            calls += 1
+            return nil
+        })
+        let restaurant = try makeRestaurant(
+            id: "quadra",
+            extraFields: #","lat":-15.7801,"lon":-47.9292,"geo_precision":"block""#
+        )
+
+        let cached = store.cachedLocation(for: restaurant)
+        let resolved = await store.resolve(restaurant)
+
+        XCTAssertEqual(cached?.latitude, -15.7801)
+        XCTAssertEqual(cached?.longitude, -47.9292)
+        XCTAssertNil(cached?.name)
+        XCTAssertEqual(resolved?.latitude, -15.7801)
+        XCTAssertEqual(resolved?.longitude, -47.9292)
+        XCTAssertEqual(calls, 0)
+    }
+
     func testNeighborhoodRestaurantAsksSearcher() async throws {
         var calls = 0
         let expected = ResolvedLocation(latitude: -15.80, longitude: -47.90, name: "Casa Teste")
