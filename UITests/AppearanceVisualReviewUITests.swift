@@ -29,6 +29,36 @@ final class AppearanceVisualReviewUITests: XCTestCase {
         captureReviewScreens(in: app, prefix: "large")
     }
 
+    func testMapReview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-test-appearance", "light"]
+        app.launch()
+
+        selectTab("Explorar", in: app)
+        _ = app.navigationBars["Explorar"].waitForExistence(timeout: 5)
+
+        let openMap = app.buttons["explore-open-map"]
+        if openMap.waitForExistence(timeout: 5) {
+            openMap.tap()
+        }
+
+        let mapElement = app.descendants(matching: .any)
+            .matching(identifier: "general-map")
+            .firstMatch
+        XCTAssertTrue(mapElement.waitForExistence(timeout: 15))
+        // Give pins and map tiles time to render before the first capture.
+        Thread.sleep(forTimeInterval: 3)
+        capture(app, named: "map-01-general")
+
+        let locateMore = app.buttons["map-locate-more"]
+        if locateMore.waitForExistence(timeout: 3) {
+            locateMore.tap()
+        }
+        // Depends on network, so the result is captured but not asserted.
+        Thread.sleep(forTimeInterval: 10)
+        capture(app, named: "map-02-after-locate-more")
+    }
+
     private func captureReviewScreens(in app: XCUIApplication, prefix: String) {
         XCTAssertTrue(app.staticTexts["Qual é a sua fome hoje?"].waitForExistence(timeout: 10))
         capture(app, named: "\(prefix)-01-home")

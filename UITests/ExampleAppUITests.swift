@@ -134,6 +134,30 @@ final class RestaurantesBrasiliaUITests: XCTestCase {
         capture(app, named: "restaurantes-roteiro-renomeado")
     }
 
+    func testGeneralMapOpensFromExplore() {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Qual é a sua fome hoje?"].waitForExistence(timeout: 10))
+
+        tapTab(app, "Explorar")
+        XCTAssertTrue(app.navigationBars["Explorar"].waitForExistence(timeout: 5))
+
+        let openMap = app.buttons["explore-open-map"]
+        XCTAssertTrue(openMap.waitForExistence(timeout: 5))
+        openMap.tap()
+
+        // SwiftUI Map expõe XCUIElementType.map; a busca em descendants cobre qualquer tipo.
+        let generalMap = app.descendants(matching: .any).matching(identifier: "general-map").firstMatch
+        let mapView = app.maps.firstMatch
+        XCTAssertTrue(generalMap.waitForExistence(timeout: 15) || mapView.exists, "O mapa geral não apareceu.")
+
+        let close = app.buttons["map-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertTrue(generalMap.waitForNonExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["explore-open-map"].waitForExistence(timeout: 15))
+    }
+
     /// Taps `element` and waits for `expected`; retries once because slow
     /// CI simulators (notably iPad) sometimes drop the first tap.
     private func tap(_ element: XCUIElement, until expected: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {

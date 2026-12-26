@@ -16,10 +16,15 @@ final class RestaurantLocationStore: ObservableObject {
 
     static let cacheKey = "br.com.restaurantes.bsb.resolved-locations.v1"
 
+    /// Incrementado sempre que uma nova localização é gravada no cache, para as views se atualizarem.
+    @Published private(set) var revision: Int = 0
+
     private let defaults: UserDefaults
     private let searcher: Searcher
     private var locations: [String: ResolvedLocation]
     private var inFlightSearches: [String: Task<ResolvedLocation?, Never>] = [:]
+    /// Restaurantes cuja busca falhou nesta sessão; `resolveMissing` não os tenta de novo.
+    private var failedIDs: Set<String> = []
 
     init(defaults: UserDefaults = .standard, searcher: Searcher? = nil) {
         self.defaults = defaults
@@ -61,11 +66,43 @@ final class RestaurantLocationStore: ObservableObject {
         return await task.value
     }
 
+    /// Restaurantes com localização (catálogo ou cache), na mesma ordem da entrada.
+    func locatedRestaurants(in restaurants: [Restaurant]) -> [(restaurant: Restaurant, location: ResolvedLocation)] {
+        var result: [(restaurant: Restaurant, location: ResolvedLocation)] = []
+        for restaurant in restaurants {
+            guard let location = cachedLocation(for: restaurant) else { continue }
+            result.append((restaurant: restaurant, location: location))
+        }
+        return result
+    }
+
+    /// Busca, em ordem e sequencialmente, até `limit` restaurantes sem localização.
+    /// Pula os já localizados e os que falharam nesta sessão. Devolve quantos foram localizados.
+    func resolveMissing(in restaurants: [Restaurant], limit: Int) async -> Int {
+        guard limit > 0 else { return 0 }
+        var attempts = 0
+        var located = 0
+        for restaurant in restaurants {
+            if Task.isCancelled || attempts >= limit { break }
+            if cachedLocation(for: restaurant) != nil || failedIDs.contains(restaurant.id) { continue }
+            attempts += 1
+            let found = await resolve(restaurant)
+            if found != nil {
+                located += 1
+            }
+        }
+        return located
+    }
+
     private func finishSearch(_ found: ResolvedLocation?, for id: String) -> ResolvedLocation? {
         inFlightSearches[id] = nil
-        guard let found, Self.isInsideFederalDistrict(found) else { return nil }
+        guard let found, Self.isInsideFederalDistrict(found) else {
+            failedIDs.insert(id)
+            return nil
+        }
         locations[id] = found
         saveLocations()
+        revision += 1
         return found
     }
 

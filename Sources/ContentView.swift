@@ -365,6 +365,7 @@ private struct ExploreView: View {
     @State private var sort: RestaurantSort = .topRated
     @State private var showRegion = false
     @State private var showCategory = false
+    @State private var showMap = false
 
     private var results: [Restaurant] {
         switch sort {
@@ -433,7 +434,13 @@ private struct ExploreView: View {
             .animation(.snappy(duration: 0.22), value: catalog.neighborhood)
             .animation(.snappy(duration: 0.22), value: catalog.category)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { showMap = true } label: {
+                        Label("Mapa", systemImage: "map")
+                    }
+                    .accessibilityIdentifier("explore-open-map")
+                    .disabled(results.isEmpty)
+
                     Menu {
                         Picker("Ordenar", selection: $sort) {
                             ForEach(RestaurantSort.allCases) { Text($0.rawValue).tag($0) }
@@ -448,6 +455,11 @@ private struct ExploreView: View {
             }
             .sheet(isPresented: $showCategory) {
                 OptionPicker(title: "Cozinha", options: catalog.categories, selection: $catalog.category)
+            }
+            .fullScreenCover(isPresented: $showMap) {
+                RestaurantsMapView(restaurants: results) { restaurant in
+                    RestaurantDetailView(restaurant: restaurant, favorites: favorites, dining: dining)
+                }
             }
         }
     }

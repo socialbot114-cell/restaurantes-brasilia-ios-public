@@ -144,6 +144,72 @@ final class RestaurantLocationStoreTests: XCTestCase {
         XCTAssertEqual(calls, 1)
     }
 
+    func testLocatedRestaurantsKeepsInputOrderAndOnlyIncludesRestaurantsWithLocation() throws {
+        let store = RestaurantLocationStore(defaults: defaults, searcher: { _ in nil })
+        let first = try makeRestaurant(
+            id: "zeta",
+            extraFields: #","lat":-15.7801,"lon":-47.9292,"geo_precision":"address""#
+        )
+        let missing = try makeRestaurant(id: "sem-localizacao")
+        let last = try makeRestaurant(
+            id: "alfa",
+            extraFields: #","lat":-15.8001,"lon":-47.9502,"geo_precision":"address""#
+        )
+
+        let located = store.locatedRestaurants(in: [first, missing, last])
+
+        XCTAssertEqual(located.map { $0.restaurant.id }, ["zeta", "alfa"])
+        XCTAssertEqual(located.first?.location.latitude, -15.7801)
+        XCTAssertEqual(located.last?.location.longitude, -47.9502)
+    }
+
+    func testResolveMissingRespectsLimitAndZeroLimitDoesNothing() async throws {
+        var calls = 0
+        let store = RestaurantLocationStore(defaults: defaults, searcher: { _ in
+            calls += 1
+            return ResolvedLocation(latitude: -15.79, longitude: -47.89, name: nil)
+        })
+        let restaurants = try ["a", "b", "c"].map { try makeRestaurant(id: $0) }
+
+        let zero = await store.resolveMissing(in: restaurants, limit: 0)
+        XCTAssertEqual(zero, 0)
+        XCTAssertEqual(calls, 0)
+
+        let located = await store.resolveMissing(in: restaurants, limit: 2)
+
+        XCTAssertEqual(located, 2)
+        XCTAssertEqual(calls, 2)
+    }
+
+    func testResolveMissingDoesNotRetryRestaurantsThatAlreadyFailedThisSession() async throws {
+        var calls: [String] = []
+        let store = RestaurantLocationStore(defaults: defaults, searcher: { restaurant in
+            calls.append(restaurant.id)
+            return nil
+        })
+        let restaurants = try ["falha-1", "falha-2"].map { try makeRestaurant(id: $0) }
+
+        let first = await store.resolveMissing(in: restaurants, limit: 10)
+        let second = await store.resolveMissing(in: restaurants, limit: 10)
+
+        XCTAssertEqual(first, 0)
+        XCTAssertEqual(second, 0)
+        XCTAssertEqual(calls, ["falha-1", "falha-2"])
+    }
+
+    func testRevisionIncrementsOnlyWhenNewLocationIsStored() async throws {
+        let expected = ResolvedLocation(latitude: -15.80, longitude: -47.90, name: "Casa Teste")
+        let store = RestaurantLocationStore(defaults: defaults, searcher: { _ in expected })
+        let restaurant = try makeRestaurant(id: "revisao")
+        XCTAssertEqual(store.revision, 0)
+
+        _ = await store.resolve(restaurant)
+        XCTAssertEqual(store.revision, 1)
+
+        _ = await store.resolve(restaurant)
+        XCTAssertEqual(store.revision, 1)
+    }
+
     private func makeRestaurant(id: String, extraFields: String = "") throws -> Restaurant {
         let json = """
         {"id":"\(id)","name":"Casa Teste","address":"CLS 405","neighborhood":"Asa Sul","source":"test","last_verified":"2026-01-01","data_status":"verified"\(extraFields)}
