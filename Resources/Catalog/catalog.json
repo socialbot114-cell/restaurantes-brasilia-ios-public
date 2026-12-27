@@ -31,9 +31,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/a-tribo-restaurante",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.771364,
+    "lon": -47.884056,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-aflora-gastrobar",
@@ -121,9 +121,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/alfredos-pizzaria-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.845429,
+    "lon": -48.026623,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-alpacino-pizza-bar",
@@ -157,9 +157,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/alpha-pizza",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.863892,
-    "lon": -47.788521,
-    "geo_precision": "neighborhood"
+    "lat": -15.880375,
+    "lon": -47.821974,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-ammo-burger-presencial",
@@ -175,9 +175,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/ammo-burger-presencial",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.757109,
+    "lon": -47.887821,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-amelia-restaurante",
@@ -337,9 +337,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/acai-purissimo-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.841564,
+    "lon": -48.026949,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-acai-da-18",
@@ -355,9 +355,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/acai-da-18",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.823563,
-    "lon": -47.976816,
-    "geo_precision": "neighborhood"
+    "lat": -15.825123,
+    "lon": -47.989029,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-acai-no-coco",
@@ -427,9 +427,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/bahea",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.851847,
-    "lon": -48.041885,
-    "geo_precision": "neighborhood"
+    "lat": -15.839238,
+    "lon": -48.056185,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-balcao-vinhos",
@@ -553,9 +553,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/bistrozin-conjunto-nacional",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.791446,
+    "lon": -47.88323,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-bistrozin-aguas-claras",
@@ -571,9 +571,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/bistrozin-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.837775,
+    "lon": -48.028749,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-boteco-sabia",
@@ -589,9 +589,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/boteco-sabia",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.757428,
+    "lon": -47.882404,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-brasis-atelie-gastronomico-ng0",
@@ -697,9 +697,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/cafe-com-leite-gama",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -16.017086,
-    "lon": -48.065305,
-    "geo_precision": "neighborhood"
+    "lat": -16.012013,
+    "lon": -48.066901,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-calmaria",
@@ -805,9 +805,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/canton-865",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.795629,
+    "lon": -47.892721,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-casa-de-marias",
@@ -877,9 +877,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/cerrado-burger",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.79268,
-    "lon": -47.850277,
-    "geo_precision": "neighborhood"
+    "lat": -15.792039,
+    "lon": -47.855443,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-chapa-sanduberia",
@@ -931,9 +931,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/chicago-prime-asa-norte",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.786946,
+    "lon": -47.890234,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-chocolate-lugano-taguatinga",
@@ -1021,9 +1021,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/confraria-do-camarao-terraco-shopping",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.800219,
-    "lon": -47.92439,
-    "geo_precision": "neighborhood"
+    "lat": -15.803642,
+    "lon": -47.940356,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-confraria-do-camarao-express-venancio-shopping-k84",
@@ -1039,9 +1039,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/confraria-do-camarao-express-venancio-shopping-k84",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.795629,
+    "lon": -47.892721,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-confraria-do-camarao-express-venancio-shopping",
@@ -1057,9 +1057,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/confraria-do-camarao-express-venancio-shopping",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.795629,
+    "lon": -47.892721,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-contexto-bar-e-restaurante",
@@ -1255,9 +1255,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/doctor-smash",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.823563,
-    "lon": -47.976816,
-    "geo_precision": "neighborhood"
+    "lat": -15.844953,
+    "lon": -47.983703,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-dog-do-barto-sudoeste",
@@ -1399,9 +1399,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/donburi--cozinha-nikkei-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.842998,
+    "lon": -48.03152,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-ourico-restaurante-farol",
@@ -1507,9 +1507,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/filo-di-latte-gelateria",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.837845,
+    "lon": -48.017258,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-flor-de-lotus",
@@ -1579,9 +1579,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/galeteria-108-asa-sul",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.815069,
+    "lon": -47.903078,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-galeteria-beira-lago-asa-sul",
@@ -1705,9 +1705,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/geleia-burger-gama",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -16.017086,
-    "lon": -48.065305,
-    "geo_precision": "neighborhood"
+    "lat": -16.014385,
+    "lon": -48.067158,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-geleia-burger-pontao-lago-sul",
@@ -1759,9 +1759,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/geleia-burger-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.837845,
+    "lon": -48.017258,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-grand-cru-7ya",
@@ -1975,9 +1975,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/hum-burguers-deck-norte",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.734235,
-    "lon": -47.864158,
-    "geo_precision": "neighborhood"
+    "lat": -15.721291,
+    "lon": -47.881892,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-hum-burguers-lago-sul",
@@ -2029,9 +2029,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/ice-cream-roll-alameda-shopping",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.833528,
-    "lon": -48.056572,
-    "geo_precision": "neighborhood"
+    "lat": -15.836037,
+    "lon": -48.056834,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-ice-summer--gelatos--waffles",
@@ -2119,9 +2119,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/jamie-oliver-kitchen",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.795629,
+    "lon": -47.892721,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-jijoca",
@@ -2173,9 +2173,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/kimura-conjunto-nacional",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.791446,
+    "lon": -47.88323,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-kimura-vicente-pires",
@@ -2191,9 +2191,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/kimura-vicente-pires",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.813571,
-    "lon": -48.015605,
-    "geo_precision": "neighborhood"
+    "lat": -15.812408,
+    "lon": -48.052382,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-kimura-aguas-claras",
@@ -2209,9 +2209,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/kimura-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.833632,
+    "lon": -48.039431,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-kopenhagen-aeroporto-brasilia--embarque-domestico",
@@ -2317,9 +2317,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/le-blon-restaurante",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.815092,
+    "lon": -47.889548,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-le-grain-beni",
@@ -2371,9 +2371,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/living-hnk-duplicado",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.838805,
-    "lon": -47.883049,
-    "geo_precision": "neighborhood"
+    "lat": -15.818312,
+    "lon": -47.874814,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-madame-lulu-coffe",
@@ -2407,9 +2407,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/maria-pitanga-acaiteria-vicente-pires",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.813571,
-    "lon": -48.015605,
-    "geo_precision": "neighborhood"
+    "lat": -15.816696,
+    "lon": -48.015893,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-maria-pitanga-acaiteria-aguas-claras",
@@ -2425,9 +2425,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/maria-pitanga-acaiteria-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.837826,
+    "lon": -48.036915,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-maria-vai-kzotas",
@@ -2479,9 +2479,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/maui-bistro",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.823563,
-    "lon": -47.976816,
-    "geo_precision": "neighborhood"
+    "lat": -15.838354,
+    "lon": -47.967855,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-meatz-burger-asa-norte",
@@ -2587,9 +2587,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/meatz-burger-sudoeste",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.800219,
-    "lon": -47.92439,
-    "geo_precision": "neighborhood"
+    "lat": -15.799395,
+    "lon": -47.918794,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-meatz-burger-aguas-claras",
@@ -2605,9 +2605,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/meatz-burger-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.836432,
+    "lon": -48.042025,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-mercado-del-puerto",
@@ -2677,9 +2677,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/meu-bem-caldos--cia-sudoeste",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.800219,
-    "lon": -47.92439,
-    "geo_precision": "neighborhood"
+    "lat": -15.798626,
+    "lon": -47.91593,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-meu-bem-caldos--cia-aguas-claras",
@@ -2695,9 +2695,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/meu-bem-caldos--cia-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.835608,
+    "lon": -48.01687,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-milkylab-sorvetes",
@@ -2731,9 +2731,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/mimo-bar",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.770038,
+    "lon": -47.878546,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-montanha-taverna-e-burger",
@@ -2767,9 +2767,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/mr-nutty",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.833528,
-    "lon": -48.056572,
-    "geo_precision": "neighborhood"
+    "lat": -15.821723,
+    "lon": -48.065332,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-moca-cafe-e-confeitaria",
@@ -2785,9 +2785,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/moca-cafe-e-confeitaria",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.815265,
+    "lon": -47.895031,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-noru-sushi-lounge",
@@ -2839,9 +2839,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/o-pudim-perfeito-asa-sul",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.815265,
+    "lon": -47.895031,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-o-pudim-perfeito-shopping-deck-norte",
@@ -2857,9 +2857,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/o-pudim-perfeito-shopping-deck-norte",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.734235,
-    "lon": -47.864158,
-    "geo_precision": "neighborhood"
+    "lat": -15.721291,
+    "lon": -47.881892,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-o-pudim-perfeito-sudoeste",
@@ -2893,9 +2893,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/o-pudim-perfeito-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.838805,
+    "lon": -48.024262,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-oli-confeitaria",
@@ -3019,9 +3019,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/panificadora-5-estrelas",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.851847,
-    "lon": -48.041885,
-    "geo_precision": "neighborhood"
+    "lat": -15.846819,
+    "lon": -48.044433,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-pecorino--asa-sul",
@@ -3055,9 +3055,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/pecorino--park-shopping",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.823563,
-    "lon": -47.976816,
-    "geo_precision": "neighborhood"
+    "lat": -15.832636,
+    "lon": -47.955654,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-pedaco-de-pizza",
@@ -3091,9 +3091,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/picanhas-do-sul",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.780925,
+    "lon": -47.885716,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-pinoli",
@@ -3181,9 +3181,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/ponto-burger",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.800219,
-    "lon": -47.92439,
-    "geo_precision": "neighborhood"
+    "lat": -15.793609,
+    "lon": -47.93181,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-porks-guara",
@@ -3199,9 +3199,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/porks-guara",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.823563,
-    "lon": -47.976816,
-    "geo_precision": "neighborhood"
+    "lat": -15.844953,
+    "lon": -47.983703,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-porks-samambaia",
@@ -3235,9 +3235,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/primitivo-churrasco",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.802401,
+    "lon": -47.89392,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-primo-piato-asa-norte",
@@ -3397,9 +3397,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/restaurante-tia-zelia",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.79268,
-    "lon": -47.850277,
-    "geo_precision": "neighborhood"
+    "lat": -15.796058,
+    "lon": -47.847418,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-rio-bistro",
@@ -3451,9 +3451,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/saucker--culinaria-sem-gluten",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.780639,
+    "lon": -47.889213,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-severina-carne-de-sol",
@@ -3505,9 +3505,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/shelby-burger-guara",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.823563,
-    "lon": -47.976816,
-    "geo_precision": "neighborhood"
+    "lat": -15.831761,
+    "lon": -47.9827,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-simpsons-bar-e-restaurante",
@@ -3541,9 +3541,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/snow-ball-gelato",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.851847,
-    "lon": -48.041885,
-    "geo_precision": "neighborhood"
+    "lat": -15.850603,
+    "lon": -48.042533,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-solo-ristorante",
@@ -3613,9 +3613,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/sorvetes-maranatha-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.837386,
+    "lon": -48.016755,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-sorve-cafeteria",
@@ -3739,9 +3739,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/stonia-ice-creamland-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.834533,
+    "lon": -48.042423,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-sunflower-brasilia",
@@ -3775,9 +3775,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/sunflower-brasilia-jardim-botanico",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.863892,
-    "lon": -47.788521,
-    "geo_precision": "neighborhood"
+    "lat": -15.867578,
+    "lon": -47.794943,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-superquadra-bar",
@@ -3865,9 +3865,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/the-coffee-aguas-claras",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.84963,
-    "lon": -48.022035,
-    "geo_precision": "neighborhood"
+    "lat": -15.83651,
+    "lon": -48.017918,
+    "geo_precision": "address"
   },
   {
     "id": "duogourmet-nescafe--the-coffee-shop-pier-norte",
@@ -3883,9 +3883,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/nescafe--the-coffee-shop-pier-norte",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.838805,
-    "lon": -47.883049,
-    "geo_precision": "neighborhood"
+    "lat": -15.818312,
+    "lon": -47.874814,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-tio-gu-creperia--212-norte",
@@ -3919,9 +3919,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/tio-gu-creperia--413-sul",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.810569,
-    "lon": -47.887298,
-    "geo_precision": "neighborhood"
+    "lat": -15.823907,
+    "lon": -47.899897,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-toro-parrilla-asa-sul",
@@ -3955,9 +3955,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/toro-parrilla-golden-tulip",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.788932,
+    "lon": -47.82915,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-toro-parrilla-park-sul",
@@ -4063,9 +4063,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/veloce-asa-norte",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.765393,
-    "lon": -47.880175,
-    "geo_precision": "neighborhood"
+    "lat": -15.757109,
+    "lon": -47.887821,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-veloce-lago-sul",
@@ -4229,9 +4229,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/yana-sushi",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.79268,
-    "lon": -47.850277,
-    "geo_precision": "neighborhood"
+    "lat": -15.792039,
+    "lon": -47.855443,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-yuca-burguer",
@@ -4265,9 +4265,9 @@
     "source_url": "https://www.duogourmet.com.br/restaurantes/brasilia/zaru-sushi",
     "last_verified": "2026-09-15",
     "data_status": "verified",
-    "lat": -15.833528,
-    "lon": -48.056572,
-    "geo_precision": "neighborhood"
+    "lat": -15.837342,
+    "lon": -48.049555,
+    "geo_precision": "block"
   },
   {
     "id": "duogourmet-arabe-gourmet",

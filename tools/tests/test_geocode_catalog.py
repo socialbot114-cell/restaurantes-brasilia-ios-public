@@ -22,8 +22,15 @@ def hit(lat, lon, cls="amenity", state="Distrito Federal", display=""):
     return result
 
 
-def candidate(lat, lon, cls="amenity", display=""):
-    return {"lat": lat, "lon": lon, "osm_class": cls, "osm_type": "restaurant", "display_name": display}
+def candidate(lat, lon, cls="amenity", display="", extent=None):
+    return {
+        "lat": lat,
+        "lon": lon,
+        "osm_class": cls,
+        "osm_type": "restaurant",
+        "display_name": display,
+        "extent_km": extent,
+    }
 
 
 class FakeLookup:
@@ -506,6 +513,561 @@ class CacheAndRateLimitTests(unittest.TestCase):
         with self.assertRaises(GeocodeError):
             lookup("Q")
         self.assertFalse(self.cache_path.exists())
+
+
+def bounded_hit(lat, lon, box, cls="amenity", display=""):
+    """A raw Nominatim hit with a boundingbox [south, north, west, east]."""
+    return {
+        "lat": str(lat),
+        "lon": str(lon),
+        "class": cls,
+        "type": "restaurant",
+        "display_name": display,
+        "address": {"state": "Distrito Federal"},
+        "boundingbox": [str(value) for value in box],
+    }
+
+
+class GeometryTests(unittest.TestCase):
+    def test_to_candidate_extent_is_the_bounding_box_diagonal_in_km(self):
+        result = bounded_hit(-15.8, -47.9, [-15.85, -15.75, -47.95, -47.85])
+
+        expected = math.hypot(0.1 * 111.0, 0.1 * 111.0 * math.cos(math.radians(-15.8)))
+        self.assertAlmostEqual(gc.to_candidate(result)["extent_km"], expected, places=6)
+
+    def test_to_candidate_extent_is_none_without_or_with_bad_boundingbox(self):
+        self.assertIsNone(gc.to_candidate(hit(-15.8, -47.9))["extent_km"])
+        self.assertIsNone(gc.to_candidate(bounded_hit(-15.8, -47.9, [-15.85, -15.75, -47.95]))["extent_km"])
+        broken = bounded_hit(-15.8, -47.9, [-15.85, -15.75, -47.95, -47.85])
+        broken["boundingbox"] = ["x", "y", "z", "w"]
+        self.assertIsNone(gc.to_candidate(broken)["extent_km"])
+
+    def test_haversine_matches_known_distances(self):
+        self.assertAlmostEqual(gc.haversine_km(0.0, 0.0, 0.0, 1.0), 111.195, delta=0.01)
+        self.assertEqual(gc.haversine_km(-15.8, -47.9, -15.8, -47.9), 0.0)
+
+    def test_reference_point_is_the_mean_of_other_address_and_block_points(self):
+        target = {"id": "t", "neighborhood": "Asa Sul", "lat": -15.5, "lon": -47.5, "geo_precision": "neighborhood"}
+        records = [
+            {"id": "a", "neighborhood": "Asa Sul", "lat": -15.80, "lon": -47.90, "geo_precision": "address"},
+            {"id": "b", "neighborhood": "Asa Sul", "lat": -15.82, "lon": -47.92, "geo_precision": "block"},
+            {"id": "c", "neighborhood": "Asa Sul", "lat": -15.00, "lon": -47.00, "geo_precision": "neighborhood"},
+            {"id": "d", "neighborhood": "Asa Norte", "lat": -15.70, "lon": -47.80, "geo_precision": "address"},
+        ]
+
+        lat, lon = gc.reference_point(target, records + [target])
+
+        self.assertAlmostEqual(lat, -15.81)
+        self.assertAlmostEqual(lon, -47.91)
+
+    def test_reference_point_falls_back_to_own_point_then_to_none(self):
+        target = {"id": "t", "neighborhood": "Asa Sul", "lat": -15.5, "lon": -47.5, "geo_precision": "neighborhood"}
+        self.assertEqual(gc.reference_point(target, [target]), (-15.5, -47.5))
+
+        bare = {"id": "n", "neighborhood": "Asa Sul"}
+        self.assertIsNone(gc.reference_point(bare, [bare]))
+
+    def test_within_guards_checks_extent_and_distance(self):
+        near = candidate(-15.80, -47.90, extent=0.1)
+        far = candidate(-15.80, -47.60, extent=0.1)
+
+        self.assertTrue(gc.within_guards(near, 0.15, (-15.80, -47.90)))
+        self.assertTrue(gc.within_guards(near, 0.1, None))
+        self.assertFalse(gc.within_guards(near, 0.05, None))
+        self.assertFalse(gc.within_guards(candidate(-15.80, -47.90), 0.15, None))
+        self.assertFalse(gc.within_guards(far, 0.15, (-15.80, -47.90)))
+
+
+class PoiTests(unittest.TestCase):
+    def restaurant(self, **overrides):
+        record = {"name": "Alfredo's Pizzaria (Asa Sul)", "address": "CRS 506 Bloco A Loja 67", "neighborhood": "Asa Sul"}
+        record.update(overrides)
+        return record
+
+    def test_split_name_removes_parentheses_and_keeps_the_first_hint(self):
+        self.assertEqual(gc.split_name("Alfredo's Pizzaria (Asa Sul)"), ("Alfredo's Pizzaria", "Asa Sul"))
+        self.assertEqual(gc.split_name("Mr. Nutty® (Taguatinga)"), ("Mr. Nutty®", "Taguatinga"))
+        self.assertEqual(gc.split_name("Bar Sem Parênteses"), ("Bar Sem Parênteses", ""))
+
+    def test_queries_are_hint_then_neighborhood_then_city_without_duplicates(self):
+        self.assertEqual(
+            gc.poi_queries(self.restaurant(name="Pecorino (Park Shopping)", neighborhood="Guará")),
+            ["Pecorino, Park Shopping, Brasília", "Pecorino, Guará, Brasília", "Pecorino, Brasília"],
+        )
+        self.assertEqual(
+            gc.poi_queries(self.restaurant()),
+            ["Alfredo's Pizzaria, Asa Sul, Brasília", "Alfredo's Pizzaria, Brasília"],
+        )
+
+    def test_accepts_matching_amenity_within_the_guard(self):
+        lookup = FakeLookup(
+            {
+                "Alfredo's Pizzaria, Asa Sul, Brasília": [
+                    candidate(-15.8001, -47.9002, cls="amenity", display="Alfredos Pizzaria, CRS 506, Asa Sul, Brasília", extent=0.05)
+                ]
+            }
+        )
+
+        found = gc.resolve_poi(self.restaurant(), lookup, [])
+
+        self.assertEqual(found, (-15.8001, -47.9002))
+
+    def test_rejects_a_different_name(self):
+        lookup = FakeLookup(
+            {
+                "Alfredo's Pizzaria, Asa Sul, Brasília": [
+                    candidate(-15.80, -47.90, display="Outro Lugar, Asa Sul, Brasília", extent=0.05)
+                ],
+                "Alfredo's Pizzaria, Brasília": [
+                    candidate(-15.80, -47.90, display="Outro Lugar, Brasília", extent=0.05)
+                ],
+            }
+        )
+
+        self.assertIsNone(gc.resolve_poi(self.restaurant(), lookup, []))
+
+    def test_rejects_a_large_extent(self):
+        lookup = FakeLookup(
+            {"Alfredo's Pizzaria, Asa Sul, Brasília": [candidate(-15.80, -47.90, display="Alfredos Pizzaria", extent=0.5)]}
+        )
+
+        self.assertIsNone(gc.resolve_poi(self.restaurant(), lookup, []))
+
+    def test_rejects_a_point_far_from_the_neighborhood(self):
+        record = self.restaurant(lat=-15.80, lon=-47.90, geo_precision="neighborhood")
+        lookup = FakeLookup(
+            {"Alfredo's Pizzaria, Asa Sul, Brasília": [candidate(-15.80, -47.60, display="Alfredos Pizzaria", extent=0.05)]}
+        )
+
+        self.assertIsNone(gc.resolve_poi(record, lookup, [record]))
+
+    def test_rejects_non_poi_classes(self):
+        lookup = FakeLookup(
+            {"Alfredo's Pizzaria, Asa Sul, Brasília": [candidate(-15.80, -47.90, cls="highway", display="Alfredos Pizzaria", extent=0.05)]}
+        )
+
+        self.assertIsNone(gc.resolve_poi(self.restaurant(), lookup, []))
+
+
+def poi_found(record, display, lat=-15.80, lon=-47.90, cls="amenity", records=None):
+    """resolve_poi with every POI query of the record answering one candidate."""
+    answer = [candidate(lat, lon, cls=cls, display=display, extent=0.05)]
+    lookup = FakeLookup({query: answer for query in gc.poi_queries(record)})
+    return gc.resolve_poi(record, lookup, [] if records is None else records)
+
+
+class PoiConsistencyTests(unittest.TestCase):
+    def test_neighborhood_must_match_as_a_whole_phrase(self):
+        record = {"name": "Alfredo's Pizzaria (Asa Sul)", "address": "", "neighborhood": "Asa Sul"}
+
+        self.assertIsNone(poi_found(record, "Alfredos Pizzaria, Asa Norte, Brasília"))
+        self.assertEqual(poi_found(record, "Alfredos Pizzaria, Asa Sul, Brasília"), (-15.80, -47.90))
+
+    def test_phrase_match_uses_whole_words(self):
+        self.assertTrue(gc.phrase_in("Asa Sul", "Alfredos Pizzaria, Asa Sul, Brasília"))
+        self.assertFalse(gc.phrase_in("Asa Sul", "Restaurante Casa Sul, Brasília"))
+        self.assertFalse(gc.phrase_in("", "Qualquer coisa, Brasília"))
+
+    def test_same_named_branch_in_another_neighborhood_is_rejected(self):
+        cases = [
+            ({"name": "Kimura (Águas Claras)", "address": "", "neighborhood": "Águas Claras"}, "Kimura, Vicente Pires, Brasília"),
+            ({"name": "Grand Cru", "address": "", "neighborhood": "Lago Sul"}, "Grand Cru, Asa Sul, Brasília"),
+        ]
+        for record, display in cases:
+            with self.subTest(display=display):
+                self.assertIsNone(poi_found(record, display))
+
+    def test_neighborhood_match_ignores_accents_and_case(self):
+        record = {"name": "Kimura (Águas Claras)", "address": "", "neighborhood": "Águas Claras"}
+
+        self.assertEqual(poi_found(record, "Kimura, AGUAS CLARAS, Brasília"), (-15.80, -47.90))
+
+    def test_hint_place_name_satisfies_the_neighborhood(self):
+        record = {"name": "Refinatto (Vicente Pires)", "address": "", "neighborhood": "Taguatinga"}
+
+        self.assertEqual(poi_found(record, "Refinatto, Vicente Pires, Brasília"), (-15.80, -47.90))
+        self.assertIsNone(poi_found(record, "Refinatto, Águas Claras, Brasília"))
+
+    def test_hint_words_are_required_even_when_the_neighborhood_matches(self):
+        record = {"name": "Refinatto (Vicente Pires)", "address": "", "neighborhood": "Taguatinga"}
+
+        self.assertIsNone(poi_found(record, "Refinatto, Taguatinga, Brasília"))
+
+    def test_hint_word_must_appear_in_the_display_name(self):
+        record = {"name": "Living HNK (Píer Sul)", "address": "", "neighborhood": "Lago Sul"}
+
+        self.assertIsNone(poi_found(record, "Living HNK, Lago Sul, Brasília"))
+        self.assertEqual(poi_found(record, "Living HNK, Píer Sul, Lago Sul, Brasília"), (-15.80, -47.90))
+
+    def test_shopping_hint_is_rejected_without_the_word_shopping(self):
+        record = {"name": "Chicago Prime (Shopping ID)", "address": "", "neighborhood": "Asa Norte"}
+
+        self.assertIsNone(poi_found(record, "Chicago Prime, Asa Norte, Brasília"))
+        self.assertEqual(poi_found(record, "Chicago Prime, Shopping ID, Asa Norte, Brasília"), (-15.80, -47.90))
+
+    def test_airport_hint_is_accepted_through_the_terminal_road(self):
+        record = {
+            "name": "Hot Dog Club (Aeroporto Internacional de Brasília - Portão 10)",
+            "address": "Setor de Habitações Individuais Sul",
+            "neighborhood": "Lago Sul",
+        }
+
+        self.assertEqual(
+            poi_found(record, "Hot Dog Club, Estrada Parque Aeroporto, Lago Sul, Brasília"), (-15.80, -47.90)
+        )
+
+    def test_block_number_must_appear_as_a_standalone_token(self):
+        record = {"name": "Tio Gu Creperia (Asa Sul)", "address": "SHCS 408", "neighborhood": "Asa Sul"}
+
+        self.assertIsNone(poi_found(record, "Tio Gu Creperia, CLS 412/413, Asa Sul, Brasília"))
+        self.assertIsNone(poi_found(record, "Tio Gu Creperia, CLS 4080, Asa Sul, Brasília"))
+        self.assertEqual(poi_found(record, "Tio Gu Creperia, CLS 408, Asa Sul, Brasília"), (-15.80, -47.90))
+
+    def test_block_number_is_compared_without_leading_zeros(self):
+        record = {"name": "Padoca Real (Asa Norte)", "address": "CLN 05", "neighborhood": "Asa Norte"}
+
+        self.assertEqual(poi_found(record, "Padoca Real, CLN 5, Asa Norte, Brasília"), (-15.80, -47.90))
+        self.assertIsNone(poi_found(record, "Padoca Real, CLN 105, Asa Norte, Brasília"))
+
+    def test_poi_distance_limit_is_3_km_not_the_general_8_km(self):
+        record = {
+            "name": "Alfredo's Pizzaria (Asa Sul)",
+            "address": "",
+            "neighborhood": "Asa Sul",
+            "lat": -15.80,
+            "lon": -47.90,
+            "geo_precision": "neighborhood",
+        }
+
+        # About 2.2 km and 5.0 km north of the restaurant's own point.
+        self.assertEqual(
+            poi_found(record, "Alfredos Pizzaria, Asa Sul, Brasília", lat=-15.78, records=[record]), (-15.78, -47.90)
+        )
+        self.assertIsNone(poi_found(record, "Alfredos Pizzaria, Asa Sul, Brasília", lat=-15.755, records=[record]))
+
+    def test_within_guards_takes_a_custom_distance_limit(self):
+        far = candidate(-15.755, -47.90, extent=0.05)
+        reference = (-15.80, -47.90)
+
+        self.assertTrue(gc.within_guards(far, 0.15, reference))
+        self.assertFalse(gc.within_guards(far, 0.15, reference, max_reference_km=gc.POI_MAX_REFERENCE_KM))
+
+
+class LandmarkTests(unittest.TestCase):
+    def test_landmark_keys_must_be_whole_words(self):
+        self.assertTrue(gc.landmark_applies(("pontao",), {"name": "Pontão Bar", "address": ""}))
+        self.assertFalse(gc.landmark_applies(("pontao",), {"name": "Pontaozinho Bar", "address": ""}))
+
+    def test_cnb_is_a_standalone_key_only_in_asa_norte(self):
+        keys = ("conjunto nacional", "cnb", "sdn")
+
+        self.assertTrue(gc.landmark_applies(keys, {"name": "Bistrozin", "address": "SDN, CNB", "neighborhood": "Asa Norte"}))
+        self.assertFalse(gc.landmark_applies(keys, {"name": "Bistrozin", "address": "CNB 2", "neighborhood": "Asa Sul"}))
+        self.assertFalse(gc.landmark_applies(keys, {"name": "Bistrozin", "address": "CNBX 2", "neighborhood": "Asa Norte"}))
+
+    def test_park_shopping_key_queries_the_mall_and_accepts_its_block(self):
+        record = {"name": "Pecorino (Park Shopping)", "address": "SMAS Trecho 1", "neighborhood": "Guará"}
+        lookup = FakeLookup(
+            {"Park Shopping, Brasília": [candidate(-15.79, -47.98, cls="shop", display="Park Shopping", extent=0.4)]}
+        )
+
+        self.assertEqual(gc.resolve_landmark(record, lookup, [record]), (-15.79, -47.98))
+        self.assertEqual(lookup.queries, ["Park Shopping, Brasília"])
+
+    def test_venancio_uses_its_second_query_and_a_0_6_km_limit(self):
+        record = {
+            "name": "Confraria do Camarão (Venâncio Shopping)",
+            "address": "ST SCS N°8 BLOCO B60 LOJA 85",
+            "neighborhood": "Asa Sul",
+        }
+        lookup = FakeLookup(
+            {
+                "Venâncio Shopping, Brasília": [candidate(-15.80, -47.92, cls="shop", display="Venâncio", extent=0.7)],
+                "Edifício Venâncio 2000, Brasília": [candidate(-15.81, -47.93, cls="building", display="Venâncio 2000", extent=0.4)],
+            }
+        )
+
+        self.assertEqual(gc.resolve_landmark(record, lookup, [record]), (-15.81, -47.93))
+        self.assertEqual(len(lookup.queries), 2)
+
+    def test_airport_allows_four_km(self):
+        record = {"name": "Hot Dog Club (Aeroporto Internacional de Brasília - Portão 10)", "address": "Setor X", "neighborhood": "Lago Sul"}
+        accepted = FakeLookup({"Aeroporto Internacional de Brasília, Brasília": [candidate(-15.87, -47.92, cls="aeroway", extent=3.5)]})
+        rejected = FakeLookup({"Aeroporto Internacional de Brasília, Brasília": [candidate(-15.87, -47.92, cls="aeroway", extent=4.5)]})
+
+        self.assertEqual(gc.resolve_landmark(record, accepted, [record]), (-15.87, -47.92))
+        self.assertIsNone(gc.resolve_landmark(record, rejected, [record]))
+
+    def test_no_landmark_means_no_query(self):
+        lookup = FakeLookup()
+
+        self.assertIsNone(gc.resolve_landmark({"name": "Padaria", "address": "CLS 313", "neighborhood": "Asa Sul"}, lookup, []))
+        self.assertEqual(lookup.queries, [])
+
+
+class BlockAliasTests(unittest.TestCase):
+    def test_each_plano_piloto_alias_gives_its_sector(self):
+        cases = [
+            ("Asa Sul", "SHCS CL quadra 405 BLOCO D loja 12", ("CLS", "405")),
+            ("Asa Sul", "SHCS CLS 313", ("CLS", "313")),
+            ("Asa Sul", "SHCS Quadra 206 BL A", ("CLS", "206")),
+            ("Asa Sul", "Quadra, SHCS Cls Qd 201", ("CLS", "201")),
+            ("Asa Sul", "SHCS 408", ("CLS", "408")),
+            ("Asa Norte", "SHCN QD 209 BL D Lojas 05, 09 e 67", ("CLN", "209")),
+            ("Asa Norte", "SHCN 110 - Bloco C", ("CLN", "110")),
+            ("Asa Norte", "SCL\\N QD 205 bloco C loja 25", ("CLN", "205")),
+            ("Asa Norte", "SHCGN 711 bloco E", ("CRN", "711")),
+            ("Asa Norte", "SCRN 702/703 BLOCO H", ("CRN", "702")),
+            ("Asa Norte", "SHCGN Entrequadra Norte 110/111 BL H", ("EQN", "110")),
+            ("Sudoeste", "St. Sudoeste Superquadra Sudoeste 101", ("SQSW", "101")),
+            ("Sudoeste", "St. Sudoeste QRSW 2", ("QRSW", "2")),
+            ("Sudoeste", "CCSW 5 LOTE 1 Bloco A", ("CCSW", "5")),
+            ("Asa Norte", "302 Norte, Bloco D", ("SQN", "302")),
+            ("Asa Sul", "305 Sul, Bloco A", ("SQS", "305")),
+        ]
+        for neighborhood, address, expected in cases:
+            with self.subTest(address=address):
+                self.assertEqual(gc.parse_block_code(in_neighborhood(address, neighborhood)), expected)
+
+    def test_alias_numbers_must_be_whole(self):
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("SHCS 3130")))
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("SHCN 1101", "Asa Norte")))
+
+    def test_norte_and_sul_numbers_count_only_at_the_start_of_the_address(self):
+        self.assertIsNone(gc.parse_block_code(in_neighborhood("Asa Norte, 302 Norte", "Asa Norte")))
+
+    def test_first_code_wins_across_generic_and_alias_forms(self):
+        self.assertEqual(gc.parse_block_code(in_neighborhood("SQS 312 e SHCS 408")), ("SQS", "312"))
+        self.assertEqual(gc.parse_block_code(in_neighborhood("SHCS 408 e SQS 312")), ("CLS", "408"))
+
+    def test_alias_block_is_geocoded_with_its_residential_twin(self):
+        restaurant = in_neighborhood("SHCS 408")
+        lookup = FakeLookup({"SQS 408, Brasília, DF": [candidate(-15.83, -47.92, cls="highway", display="SQS 408, Asa Sul")]})
+
+        self.assertEqual(gc.resolve_block(restaurant, lookup), (-15.83, -47.92))
+        self.assertEqual(lookup.queries, ["CLS 408, Brasília, DF", "SQS 408, Brasília, DF"])
+
+    def test_clsw_and_crsw_have_the_sqsw_residential_twin(self):
+        self.assertEqual(gc.block_codes("CLSW"), ["CLSW", "SQSW"])
+        self.assertEqual(gc.block_codes("CRSW"), ["CRSW", "SQSW"])
+        self.assertEqual(gc.block_queries("CRSW", "106"), ["CRSW 106, Brasília, DF", "SQSW 106, Brasília, DF"])
+        self.assertEqual(gc.block_queries("QRSW", "2"), ["QRSW 2, Brasília, DF"])
+
+
+class RegionalTests(unittest.TestCase):
+    def test_guara_quadra_is_found_by_code_and_neighborhood(self):
+        restaurant = {"name": "Doctor Smash", "address": "Guará II QE 40 RUA 02 LOTE 03", "neighborhood": "Guará"}
+        lookup = FakeLookup(
+            {"QE 40, Guará, Brasília": [candidate(-15.83, -47.98, cls="highway", display="Quadra QE 40, Guará, Brasília", extent=0.3)]}
+        )
+
+        found = gc.resolve_regional(restaurant, lookup, [restaurant])
+
+        self.assertEqual(found, (-15.83, -47.98))
+        self.assertEqual(lookup.queries, ["QE 40, Guará, Brasília"])
+
+    def test_guara_second_query_names_guara_ii(self):
+        restaurant = {"name": "Doctor Smash", "address": "Guará II QE 40 RUA 02", "neighborhood": "Guará"}
+        lookup = FakeLookup(
+            {"QE 40 Guará II, Brasília": [candidate(-15.83, -47.98, cls="place", display="QE 40, Guará II", extent=0.2)]}
+        )
+
+        self.assertEqual(gc.resolve_regional(restaurant, lookup, [restaurant]), (-15.83, -47.98))
+        self.assertEqual(len(lookup.queries), 2)
+
+    def test_guara_rejects_a_display_without_the_neighborhood(self):
+        restaurant = {"name": "Doctor Smash", "address": "QE 40", "neighborhood": "Guará"}
+        lookup = FakeLookup({"QE 40, Guará, Brasília": [candidate(-15.83, -47.98, display="QE 40, Lago Sul", extent=0.2)]})
+
+        self.assertIsNone(gc.resolve_regional(restaurant, lookup, [restaurant]))
+
+    def test_taguatinga_quadra_also_tries_the_zero_padded_form(self):
+        restaurant = {"name": "BAHEA", "address": "QSB 08 Setor B Lote 40", "neighborhood": "Taguatinga Sul"}
+        lookup = FakeLookup(
+            {"QSB 08, Taguatinga, Brasília": [candidate(-15.84, -48.06, cls="highway", display="QSB 08, Taguatinga", extent=0.2)]}
+        )
+
+        found = gc.resolve_regional(restaurant, lookup, [restaurant])
+
+        self.assertEqual(found, (-15.84, -48.06))
+        self.assertEqual(lookup.queries, ["QSB 8, Taguatinga, Brasília", "QSB 08, Taguatinga, Brasília"])
+
+    def test_regional_hits_over_0_6_km_are_rejected(self):
+        restaurant = {"name": "BAHEA", "address": "QSB 08", "neighborhood": "Taguatinga Sul"}
+        lookup = FakeLookup({"QSB 8, Taguatinga, Brasília": [candidate(-15.84, -48.06, display="QSB 8, Taguatinga", extent=0.9)]})
+
+        self.assertIsNone(gc.resolve_regional(restaurant, lookup, [restaurant]))
+
+    def test_neighborhoods_without_a_regional_rule_are_not_queried(self):
+        restaurant = {"name": "X", "address": "QS 5 Rua 312", "neighborhood": "Águas Claras"}
+        lookup = FakeLookup()
+
+        self.assertIsNone(gc.resolve_regional(restaurant, lookup, [restaurant]))
+        self.assertEqual(lookup.queries, [])
+
+
+class StreetTests(unittest.TestCase):
+    def test_street_names_normalize_abbreviations_and_drop_the_house_number(self):
+        self.assertEqual(gc.street_names("Av. Pau Brasil, 10 - Loja 17"), ["Avenida Pau Brasil"])
+        self.assertEqual(gc.street_names("Rua Alecrim, 15"), ["Rua Alecrim"])
+        self.assertEqual(gc.street_names("Av. das Araucárias, 1525"), ["Avenida das Araucárias"])
+        self.assertEqual(gc.street_names("Rua Maranhao (Acamp Pacheco Fernandes), 08"), ["Rua Maranhao"])
+        self.assertEqual(gc.street_names("Rua 8 CHACARA 230A LOTE 2A"), ["Rua 8"])
+        self.assertEqual(gc.street_names("Rua 13 chác 4 Lago Oeste"), ["Rua 13"])
+
+    def test_street_names_also_try_the_phrase_after_a_dash_or_comma(self):
+        self.assertEqual(gc.street_names("Praça Condor - R. Alecrim"), ["Praça Condor", "Rua Alecrim"])
+        self.assertEqual(gc.street_names("Quadra 107, Alameda dos Eucaliptos, 11"), ["Alameda dos Eucaliptos"])
+
+    def test_addresses_without_a_street_phrase_give_no_names(self):
+        self.assertEqual(gc.street_names("CLS 313 bloco B"), [])
+
+    def test_resolve_street_accepts_a_short_street_of_the_neighborhood(self):
+        restaurant = {"name": "Filo", "address": "Rua Alecrim, 15", "neighborhood": "Águas Claras"}
+        lookup = FakeLookup(
+            {"Rua Alecrim, Águas Claras, Brasília": [candidate(-15.82, -48.03, cls="highway", display="Rua Alecrim, Águas Claras, Brasília", extent=0.3)]}
+        )
+
+        self.assertEqual(gc.resolve_street(restaurant, lookup, [restaurant]), (-15.82, -48.03))
+
+    def test_resolve_street_rejects_a_3_km_extent(self):
+        restaurant = {"name": "Filo", "address": "Rua Alecrim, 15", "neighborhood": "Águas Claras"}
+        lookup = FakeLookup(
+            {"Rua Alecrim, Águas Claras, Brasília": [candidate(-15.82, -48.03, cls="highway", display="Rua Alecrim, Águas Claras, Brasília", extent=3.0)]}
+        )
+
+        self.assertIsNone(gc.resolve_street(restaurant, lookup, [restaurant]))
+
+    def test_resolve_street_needs_the_distinctive_word_and_a_street_class(self):
+        restaurant = {"name": "Filo", "address": "Rua Alecrim, 15", "neighborhood": "Águas Claras"}
+        wrong_word = FakeLookup(
+            {"Rua Alecrim, Águas Claras, Brasília": [candidate(-15.82, -48.03, cls="highway", display="Rua Jatobá, Águas Claras", extent=0.3)]}
+        )
+        wrong_class = FakeLookup(
+            {"Rua Alecrim, Águas Claras, Brasília": [candidate(-15.82, -48.03, cls="amenity", display="Rua Alecrim, Águas Claras", extent=0.3)]}
+        )
+
+        self.assertIsNone(gc.resolve_street(restaurant, wrong_word, [restaurant]))
+        self.assertIsNone(gc.resolve_street(restaurant, wrong_class, [restaurant]))
+
+
+class ApplyOrderTests(unittest.TestCase):
+    def pecorino(self, **overrides):
+        record = {
+            "id": "p",
+            "name": "Pecorino (Park Shopping)",
+            "address": "SMAS Trecho 1",
+            "neighborhood": "Guará",
+            "lat": -15.80,
+            "lon": -47.98,
+            "geo_precision": "neighborhood",
+        }
+        record.update(overrides)
+        return record
+
+    def test_poi_upgrades_a_centroid_to_address(self):
+        record = self.pecorino()
+        lookup = FakeLookup(
+            {"Pecorino, Park Shopping, Brasília": [candidate(-15.8005, -47.9803, cls="amenity", display="Pecorino, Park Shopping", extent=0.05)]}
+        )
+
+        gc.apply_coordinates([record], lookup)
+
+        self.assertEqual(record["geo_precision"], "address")
+        self.assertEqual((record["lat"], record["lon"]), (-15.8005, -47.9803))
+        self.assertEqual(lookup.queries, ["Pecorino, Park Shopping, Brasília"])
+
+    def test_landmark_upgrades_a_centroid_to_block(self):
+        record = self.pecorino()
+        lookup = FakeLookup(
+            {"Park Shopping, Brasília": [candidate(-15.79, -47.98, cls="shop", display="Park Shopping, Brasília", extent=0.4)]}
+        )
+
+        gc.apply_coordinates([record], lookup)
+
+        self.assertEqual(record["geo_precision"], "block")
+        self.assertEqual((record["lat"], record["lon"]), (-15.79, -47.98))
+
+    def test_poi_wins_over_the_landmark_and_the_landmark_is_not_asked(self):
+        record = self.pecorino()
+        lookup = FakeLookup(
+            {
+                "Pecorino, Park Shopping, Brasília": [candidate(-15.8005, -47.9803, display="Pecorino, Park Shopping", extent=0.05)],
+                "Park Shopping, Brasília": [candidate(-15.79, -47.98, cls="shop", display="Park Shopping", extent=0.4)],
+            }
+        )
+
+        gc.apply_coordinates([record], lookup)
+
+        self.assertEqual(record["geo_precision"], "address")
+        self.assertNotIn("Park Shopping, Brasília", lookup.queries)
+
+    def test_address_and_block_records_are_never_touched_or_queried(self):
+        final_address = self.pecorino(id="a", lat=-15.7, lon=-47.9, geo_precision="address")
+        final_block = self.pecorino(id="b", lat=-15.6, lon=-47.8, geo_precision="block")
+        lookup = FakeLookup(
+            {
+                "Pecorino, Park Shopping, Brasília": [candidate(-15.0, -47.0, display="Pecorino", extent=0.05)],
+                "Park Shopping, Brasília": [candidate(-15.0, -47.0, cls="shop", display="Park Shopping", extent=0.4)],
+            }
+        )
+
+        added = gc.apply_coordinates([final_address, final_block], lookup)
+
+        self.assertEqual(added, 0)
+        self.assertEqual((final_address["lat"], final_address["geo_precision"]), (-15.7, "address"))
+        self.assertEqual((final_block["lat"], final_block["geo_precision"]), (-15.6, "block"))
+        self.assertEqual(lookup.queries, [])
+
+    def test_record_without_coordinates_gets_poi_address_and_unmatched_ones_get_the_centroid(self):
+        address_a = {"id": "a", "name": "A", "neighborhood": "Guará", "address": "QI 1", "lat": -15.80, "lon": -47.98, "geo_precision": "address"}
+        address_b = {"id": "b", "name": "B", "neighborhood": "Guará", "address": "QI 2", "lat": -15.82, "lon": -47.96, "geo_precision": "address"}
+        poi_record = {"id": "c", "name": "Pecorino (Park Shopping)", "neighborhood": "Guará", "address": ""}
+        unmatched = {"id": "d", "name": "Sem Par", "neighborhood": "Guará", "address": ""}
+        lookup = FakeLookup(
+            {"Pecorino, Park Shopping, Brasília": [candidate(-15.81, -47.97, display="Pecorino, Park Shopping", extent=0.05)]}
+        )
+
+        gc.apply_coordinates([address_a, address_b, poi_record, unmatched], lookup)
+
+        self.assertEqual(poi_record["geo_precision"], "address")
+        self.assertEqual(unmatched["geo_precision"], "neighborhood")
+        self.assertEqual((unmatched["lat"], unmatched["lon"]), (-15.81, -47.97))
+
+
+class CacheRefreshTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.cache_path = Path(self._tmp.name) / "cache.json"
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_answers_cached_before_extent_km_are_fetched_again(self):
+        old = {"Q": [{"lat": -15.8, "lon": -47.9, "osm_class": "amenity", "osm_type": "restaurant", "display_name": "Q"}]}
+        self.cache_path.write_text(json.dumps(old), encoding="utf-8")
+        calls = []
+
+        def search(query):
+            calls.append(query)
+            return [bounded_hit(-15.8, -47.9, [-15.81, -15.79, -47.91, -47.89], display="Q")]
+
+        lookup = CachedNominatim(self.cache_path, search=search, clock=lambda: 0.0, sleep=lambda s: None)
+
+        result = lookup("Q")
+
+        self.assertEqual(calls, ["Q"])
+        self.assertIsNotNone(result[0]["extent_km"])
+
+    def test_current_answers_are_served_from_cache(self):
+        current = {"Q": [candidate(-15.8, -47.9, extent=0.1)]}
+        self.cache_path.write_text(json.dumps(current), encoding="utf-8")
+        calls = []
+        lookup = CachedNominatim(self.cache_path, search=lambda q: calls.append(q) or [], clock=lambda: 0.0, sleep=lambda s: None)
+
+        lookup("Q")
+
+        self.assertEqual(calls, [])
 
 
 if __name__ == "__main__":
